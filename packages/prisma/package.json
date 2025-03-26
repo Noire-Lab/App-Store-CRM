@@ -1,0 +1,17 @@
+{
+  "name": "prisma-package",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "prisma": "^5.22.0"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  }
+}

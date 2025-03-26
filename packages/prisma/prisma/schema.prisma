@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  name      String     @default("Default_Name")
+  email     String     @unique
+  password  String
+  role      RoleAccess @default(USER)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  session   Session[]
+  apps      App[]
+
+  subscription Subscription[]
+}
+
+model Event {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  name        String         @unique
+  description String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  subscribers Subscription[]
+}
+
+model Subscription {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  userId  String @db.ObjectId
+  user    User   @relation(fields: [userId], references: [id])
+  eventId String @db.ObjectId
+  event   Event  @relation(fields: [eventId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId])
+}
+
+model Session {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  refreshToken String?       @unique
+  userId       String        @unique @db.ObjectId
+  user         User          @relation(fields: [userId], references: [id])
+  expiresAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  userAgent    String?
+  ip           String?
+  status       SessionStatus @default(ACTIVE)
+}
+
+model App {
+  id   String @id @default(auto()) @map("_id") @db.ObjectId
+  name String @default("Default_App")
+
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  mainLink     String?
+  appStoreLink String?
+  apiKey       String   @unique
+  apiLink      String
+  apiClickLink String
+
+  status          AppStatus @default(APP_PENDING)
+  isAllGeoAllowed Boolean   @default(true)
+
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id])
+
+  geo        Country[]
+  geoBlocked CountryBlocked[]
+
+  domain   Domain @relation(fields: [domainId], references: [id])
+  domainId String @db.ObjectId
+
+  contactEmail      String?
+  supportLink       String?
+  privacyPolicyLink String?
+
+  apiAnswerType ApiAnswerType @default(json)
+
+  apiAnswerTypeJsonUser      String?
+  apiAnswerTypeJsonModerator String?
+
+  apiAnswerTypeLanding String?
+  apiAnswerTypeAction  ApiAnswerTypeAction @default(ERROR404)
+
+  apiAnswerTypeActionText     String?
+  apiAnswerTypeActionRedirect String?
+
+  clickAnalytics ClickAnalytic[]
+}
+
+model ClickAnalytic {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appId     String @db.ObjectId
+  app       App    @relation(fields: [appId], references: [id])
+  clickId   Int    @unique
+  userAgent String
+  ip        String
+  country   String
+  city      String
+  flag      String
+  iso2      String @unique
+  iso3      String @unique
+  language  String
+  region    String
+
+  vpn            Boolean
+  deviceType     String
+  deviceModel    String
+  browser        String
+  browserVersion String
+  os             String
+  osVersion      String
+  provider       String
+  appleModerator Boolean
+  bot            Boolean
+  message        String
+  clickFrom      String
+}
+
+enum ApiAnswerTypeAction {
+  NOTHING
+  REDIRECT
+  ERROR404
+  TEXT
+}
+
+model JSONData {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  title   String
+  content String
+}
+
+model Domain {
+  id   String @id @default(auto()) @map("_id") @db.ObjectId
+  url  String @unique
+  apps App[]
+}
+
+model Country {
+  id    String  @id @default(auto()) @map("_id") @db.ObjectId
+  name  String  @unique
+  flag  String
+  iso2  String  @unique
+  iso3  String  @unique
+  appId String? @db.ObjectId
+  App   App?    @relation(fields: [appId], references: [id])
+}
+
+model CountryBlocked {
+  id    String  @id @default(auto()) @map("_id") @db.ObjectId
+  name  String  @unique
+  flag  String
+  iso2  String  @unique
+  iso3  String  @unique
+  appId String? @db.ObjectId
+  App   App?    @relation(fields: [appId], references: [id])
+}
+
+model Counter {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  name  String @unique
+  count Int
+}
+
+model AppAnalytics {
+  id   String @id @default(auto()) @map("_id") @db.ObjectId
+  name String @unique
+}
+
+enum RoleAccess {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum SessionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+enum AppStatus {
+  APP_READY
+  APP_PENDING
+  APP_BLOCKED
+}
+
+enum ApiAnswerType {
+  json
+  landing
+  action
+}

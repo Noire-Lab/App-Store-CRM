@@ -1,0 +1,4 @@
+dist
+
+# all envs
+.env
