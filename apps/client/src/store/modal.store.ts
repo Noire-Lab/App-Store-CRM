@@ -9,6 +9,8 @@ export type ModalStore = {
   clickInfoOpen: boolean;
   newUserOpen: boolean;
   pushOpen: boolean;
+  groupChatTelegramOpen: boolean;
+  chatTelegramOpen: boolean;
   setOpen: (obj: Partial<Omit<ModalStore, 'setOpen'>>) => void;
 };
 
@@ -21,5 +23,7 @@ export const useModalStore = create<ModalStore>((set) => ({
   editJsonDataOpen: false,
   newUserOpen: false,
   pushOpen: false,
+  groupChatTelegramOpen: false,
+  chatTelegramOpen: false,
   setOpen: (payload) => set((state) => ({ ...state, ...payload })),
 }));

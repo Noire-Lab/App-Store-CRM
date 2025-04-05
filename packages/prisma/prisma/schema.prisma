@@ -15,73 +15,92 @@ model User {
   role      RoleAccess @default(USER)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
-  session   Session[]
-  apps      App[]
 
-  subscription Subscription[]
+  subscription Subscription?
+  appleAccount AppleAccount[]
+  session      Session[]
+  apps         App[]
+
+  telegramChatId   String?       @unique
+  telegramUsername String?       @unique
+  telegramLink     String?       @unique
+  TelegramLink     TelegramToken?
 }
 
-model Event {
-  id          String         @id @default(auto()) @map("_id") @db.ObjectId
-  name        String         @unique
-  description String?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-  subscribers Subscription[]
+model TelegramToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  token     String   @unique
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  userId String @db.ObjectId @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model Subscription {
-  id      String @id @default(auto()) @map("_id") @db.ObjectId
-  userId  String @db.ObjectId
-  user    User   @relation(fields: [userId], references: [id])
-  eventId String @db.ObjectId
-  event   Event  @relation(fields: [eventId], references: [id])
+model AppleAccount {
+  id         String  @id @default(auto()) @map("_id") @db.ObjectId
+  issuerId   String? @unique
+  keyId      String? @unique
+  privateKey String? @unique
+  teamId     String? @unique
+
+  email     String             @unique
+  password  String
+  status    AppleAccountStatus @default(ready)
+  notes     String?
+  count     Int                @default(1)
+  appsCount Int                @default(0)
+  valid     Boolean            @default(false)
+
+  country String
+  flag    String
+  iso2    String @unique
+  iso3    String @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  app       App[]
 
-  @@unique([userId, eventId])
-  @@index([userId])
-  @@index([eventId])
-}
-
-model Session {
-  id           String        @id @default(auto()) @map("_id") @db.ObjectId
-  refreshToken String?       @unique
-  userId       String        @unique @db.ObjectId
-  user         User          @relation(fields: [userId], references: [id])
-  expiresAt    DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  userAgent    String?
-  ip           String?
-  status       SessionStatus @default(ACTIVE)
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model App {
   id   String @id @default(auto()) @map("_id") @db.ObjectId
-  name String @default("Default_App")
+  name String @unique
 
   notes        String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   mainLink     String?
   appStoreLink String?
-  apiKey       String   @unique
-  apiLink      String
-  apiClickLink String
+  apiKey       String?  @unique
+  apiLink      String?
+  apiClickLink String?
 
-  status          AppStatus @default(APP_PENDING)
-  isAllGeoAllowed Boolean   @default(true)
+  isAllGeoAllowed Boolean @default(true)
+  linkedToCrm     Boolean @default(false)
 
-  userId String @db.ObjectId
-  user   User   @relation(fields: [userId], references: [id])
+  bundleId       String?
+  icon           String?
+  primaryLocale  String?
+  appStoreId     String?
+  appleAccount   AppleAccount? @relation(fields: [appleAccountId], references: [id])
+  appleAccountId String?       @db.ObjectId
 
-  geo        Country[]
-  geoBlocked CountryBlocked[]
+  latestAppStatusHistoryId String?            @db.ObjectId
+  // latestAppStatusHistory   AppStatusHistory?  @relation(fields: [latestAppStatusHistoryId], references: [id])
+  appStatusHistory         AppStatusHistory[]
+  userId                   String             @db.ObjectId
+  user                     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  domain   Domain @relation(fields: [domainId], references: [id])
-  domainId String @db.ObjectId
+  geo            Country[]
+  geoBlocked     CountryBlocked[]
+  clickAnalytics ClickAnalytic[]
+
+  domain   Domain? @relation(fields: [domainId], references: [id])
+  domainId String? @db.ObjectId
 
   contactEmail      String?
   supportLink       String?
@@ -97,8 +116,44 @@ model App {
 
   apiAnswerTypeActionText     String?
   apiAnswerTypeActionRedirect String?
+}
 
-  clickAnalytics ClickAnalytic[]
+model AppStatusHistory {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  appId String @db.ObjectId
+  app   App    @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  appStoreState   AppStatus @default(PREPARE_FOR_SUBMISSION)
+  appVersionState AppStatus @default(PREPARE_FOR_SUBMISSION)
+
+  appStoreId    String
+  statusId      String   @unique
+  versionString String
+  createdDate   DateTime @default(now())
+}
+
+model Subscription {
+  id         String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String  @unique @db.ObjectId
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscribed Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Session {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  refreshToken String?       @unique
+  userId       String        @unique @db.ObjectId
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  userAgent    String?
+  ip           String?
+  status       SessionStatus @default(ACTIVE)
 }
 
 model ClickAnalytic {
@@ -107,7 +162,7 @@ model ClickAnalytic {
   updatedAt DateTime @updatedAt
 
   appId     String @db.ObjectId
-  app       App    @relation(fields: [appId], references: [id])
+  app       App    @relation(fields: [appId], references: [id], onDelete: Cascade)
   clickId   Int    @unique
   userAgent String
   ip        String
@@ -140,7 +195,7 @@ enum ApiAnswerTypeAction {
   TEXT
 }
 
-model JSONData {
+model JsonData {
   id      String @id @default(auto()) @map("_id") @db.ObjectId
   title   String
   content String
@@ -159,7 +214,7 @@ model Country {
   iso2  String  @unique
   iso3  String  @unique
   appId String? @db.ObjectId
-  App   App?    @relation(fields: [appId], references: [id])
+  app   App?    @relation(fields: [appId], references: [id], onDelete: Cascade)
 }
 
 model CountryBlocked {
@@ -169,13 +224,13 @@ model CountryBlocked {
   iso2  String  @unique
   iso3  String  @unique
   appId String? @db.ObjectId
-  App   App?    @relation(fields: [appId], references: [id])
+  app   App?    @relation(fields: [appId], references: [id], onDelete: Cascade)
 }
 
 model Counter {
   id    String @id @default(auto()) @map("_id") @db.ObjectId
   name  String @unique
-  count Int
+  count Int    @default(0)
 }
 
 model AppAnalytics {
@@ -195,14 +250,32 @@ enum SessionStatus {
   REVOKED
 }
 
-enum AppStatus {
-  APP_READY
-  APP_PENDING
-  APP_BLOCKED
-}
-
 enum ApiAnswerType {
   json
   landing
   action
+}
+
+enum AppStatus {
+  PREPARE_FOR_SUBMISSION
+  READY_FOR_REVIEW
+  WAITING_FOR_REVIEW
+  IN_REVIEW
+  ACCEPTED
+  REJECTED
+  METADATA_REJECTED
+  INVALID_BINARY
+  PENDING_DEVELOPER_RELEASE
+  PENDING_APPLE_RELEASE
+  WAITING_FOR_EXPORT_COMPLIANCE
+  READY_FOR_SALE
+  DEVELOPER_REMOVED_FROM_SALE
+  REPLACED_WITH_NEW_VERSION
+  NOT_APPLICABLE
+}
+
+enum AppleAccountStatus {
+  blocked
+  inWork
+  ready
 }

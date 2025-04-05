@@ -1,19 +1,13 @@
-import { UpdateAppFormSchema } from '@crm/shared';
-import React, { FC } from 'react';
-import { Control } from 'react-hook-form';
-import { z } from 'zod';
+import { FC } from "react";
+import { TabProps } from "./components.types";
+import { getStatusText } from "@/lib/helpers";
+import { getStatusCircle } from "../helpers";
 
-export const StatusTab: FC<{
-  control: Control<z.infer<typeof UpdateAppFormSchema>>;
-}> = ({ control }) => {
+export const StatusTab: FC<TabProps> = ({ app }) => {
   return (
     <div
       className="mt-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-      id="radix-:red:-content-statuses"
-      data-state="active"
-      data-orientation="horizontal"
       role="tabpanel"
-      aria-labelledby="radix-:red:-trigger-statuses"
     >
       <div className="flex w-full">
         <div className="mx-auto">
@@ -21,7 +15,7 @@ export const StatusTab: FC<{
             className="relative mx-auto flex min-h-[600px] w-full max-w-2xl flex-col gap-4 py-8"
             aria-label="Timeline"
           >
-            <div className="transform-none opacity-100">
+            {/* <div className="transform-none opacity-100">
               <li className="relative mb-8 w-full last:mb-0">
                 <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
                   <div className="flex flex-col justify-start pt-1">
@@ -66,7 +60,49 @@ export const StatusTab: FC<{
                   </div>
                 </div>
               </li>
-            </div>
+            </div> */}
+
+            {app.appStatusHistory.map(
+              ({ appStoreState, createdDate }, index, array) => {
+                const title = getStatusText(appStoreState);
+                const nextStatus = () => {
+                  if (!array?.length || index + 1 >= array.length) return null; // Handle out-of-bounds case
+                  return array[index + 1];
+                };
+
+                const prevTitle = getStatusText(nextStatus()?.appStoreState!);
+                return (
+                  <div key={index} className="transform-none opacity-100">
+                    <li className="relative mb-8 w-full last:mb-0">
+                      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
+                        <div className="flex flex-col h-full justify-center">
+                          <time className="pr-4 text-right text-sm font-medium tracking-tight text-muted-foreground">
+                            {/* 18.02.2025 в 22:39 */}
+                            {/* ${createdDate.getHours()}:${createdDate.getMinutes()} */}
+                            {`${createdDate.getDay()}.${createdDate.getMonth()}.${createdDate.getFullYear()} в `}
+                          </time>
+                        </div>
+
+                        {getStatusCircle(appStoreState)}
+
+                        <div className="flex flex-col gap-2 pl-2 h-full justify-center">
+                          <div className="flex items-center gap-4 h-full">
+                            <h3 className="leading-none font-semibold tracking-tight text-secondary-foreground">
+                              {title}
+                            </h3>
+                          </div>
+                          {prevTitle && (
+                            <p className="max-w-sm text-sm text-muted-foreground">
+                              Было: {prevTitle}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  </div>
+                );
+              }
+            )}
           </ol>
         </div>
       </div>

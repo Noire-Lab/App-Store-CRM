@@ -20,7 +20,7 @@ import { FC, Fragment, useLayoutEffect, useState } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import toast from 'react-hot-toast';
-import { JSONData } from 'prisma-package';
+import { JsonData } from 'prisma-package';
 import { AxiosError } from 'axios';
 
 export const JsonTab: FC<{

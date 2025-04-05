@@ -1,29 +1,25 @@
+import { CookieConfig } from '@/common/config/cookie.config';
+import { Public } from '@/common/decorators/public.decorator';
+import { RefreshTokenGuard } from '@/common/guards/refresh.guard';
+import { GuardedRequest } from '@/common/types';
+import { ConfigNames } from '@/common/types/config';
+import { AppResponse } from '@crm/shared';
 import {
   Body,
-  ClassSerializerInterceptor,
   Controller,
   Delete,
   Get,
-  HttpCode,
   HttpStatus,
   Post,
   Put,
   Req,
   Res,
-  UseGuards,
-  UseInterceptors,
+  UseGuards
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request, Response } from 'express';
 import { ChangePasswordUserDto, LoginDto, RegisterDto } from './auth.dto';
 import { AuthService } from './auth.service';
-import { CookieConfig } from '@/common/config/cookie.config';
-import { ConfigNames } from '@/common/types/config';
-import { GuardedRequest } from '@/common/types';
-import { RefreshTokenGuard } from '@/common/guards/refresh.guard';
-import { Public } from '@/common/decorators/public.decorator';
-import { AppResponse } from '@crm/shared';
-import { CurrentUserDto } from '../users/users.dto';
 
 @Controller('auth')
 export class AuthController {

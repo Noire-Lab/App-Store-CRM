@@ -1,5 +1,5 @@
 'use client';
-import { Select } from '@/components/Select';
+import { Select } from '@/components/ui/Select';
 import { countries, UpdateAppFormSchema } from '@crm/shared';
 import { FC, memo, useMemo } from 'react';
 import { Control, useController } from 'react-hook-form';

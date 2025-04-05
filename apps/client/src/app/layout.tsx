@@ -1,20 +1,20 @@
-import { ThemeType } from '@/types';
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import { cookies } from 'next/headers';
-import { Toaster } from 'react-hot-toast';
-import { XUserColorScheme } from '../constants';
-import './globals.css';
-import Providers from './providers';
+import { XUserColorScheme } from "@/lib";
+import { ThemeType } from "@/types";
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { cookies } from "next/headers";
+import { Toaster } from "react-hot-toast";
+import "./globals.css";
+import { Providers } from "./providers";
 
 const inter = Inter({
-  variable: '--font-inter-sans',
-  subsets: ['latin', 'cyrillic'],
+  variable: "--font-inter-sans",
+  subsets: ["latin", "cyrillic"],
 });
 
 export const metadata: Metadata = {
-  title: 'CRM',
-  description: '',
+  title: "CRM",
+  description: "",
 };
 
 export default async function RootLayout({

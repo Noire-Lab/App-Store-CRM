@@ -1,25 +1,22 @@
-import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
+import { GuardedRequest } from '@/common/types';
+import { Controller, HttpStatus, Get, Req, Res } from '@nestjs/common';
+import { Response } from 'express';
 import { TelegramService } from './telegram.service';
 import { AppResponse } from '@crm/shared';
-import { Response } from 'express';
 
 @Controller('telegram')
 export class TelegramController {
-  constructor(private readonly telegraphService: TelegramService) {}
+  constructor(private readonly telegramService: TelegramService) {}
 
-  @Post()
-  async getSubscribeID(@Res() res: Response, @Body() { email }: { email: string }) {
-    try {
-      // const links = await this.telegraphService.createPages(email);
-      // if (links!) {
-      //   return res
-      //     .status(HttpStatus.CREATED)
-      //     .json(new AppResponse(true, links));
-      // } else {
-      //   return res.status(HttpStatus.NOT_FOUND).json(new AppResponse(false));
-      // }
-    } catch (error) {
-      return res.status(HttpStatus.NOT_FOUND).json(new AppResponse(false));
-    }
+  @Get()
+  async generateTelegramLinkWithToken(
+    @Req() req: GuardedRequest,
+    @Res() res: Response,
+  ) {
+    console.log('first')
+    const link = await this.telegramService.generateTelegramLinkWithToken(
+      req.user.userId,
+    );
+    res.status(HttpStatus.OK).json(new AppResponse(true, link));
   }
 }

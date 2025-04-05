@@ -1,7 +1,7 @@
 import { IsString } from 'class-validator';
-import { JSONData } from 'prisma-package';
+import { JsonData } from 'prisma-package';
 
-export class CreateJSONDataDto implements Pick<JSONData, 'content' | 'title'> {
+export class CreateJSONDataDto implements Pick<JsonData, 'content' | 'title'> {
   @IsString()
   title: string;
 
@@ -9,7 +9,7 @@ export class CreateJSONDataDto implements Pick<JSONData, 'content' | 'title'> {
   content: string;
 }
 
-export class UpdateJSONDataDto implements Pick<JSONData, 'content' | 'title'> {
+export class UpdateJSONDataDto implements Pick<JsonData, 'content' | 'title'> {
   @IsString()
   title: string;
 

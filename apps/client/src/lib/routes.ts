@@ -11,7 +11,6 @@ export const apiRoutes = {
   changePassword: '/api/auth/change-password',
   apps: '/api/apps',
   user: '/api/users',
-  accounts: '/api/accounts',
   currentUser: '/api/users/current',
   changeName: '/api/users/change-name',
   generateApiKey: '/api/apps/generate-api-key',
@@ -21,4 +20,6 @@ export const apiRoutes = {
   telegraph: '/api/telegraph',
   analytics: '/api/analytics',
   appstoreconnectPush: '/api/appstoreconnect/push',
+  appleAccount: '/api/apple-account',
+  telegram: '/api/telegram',
 } as const;

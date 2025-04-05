@@ -1,44 +1,41 @@
-import { UpdateAppFormSchema } from '@crm/shared';
-import clsx from 'clsx';
-import { useParams } from 'next/navigation';
-import { ApiAnswerType, ApiAnswerTypeAction } from 'prisma-package';
-import React, { FC, useEffect, useId, useState } from 'react';
-import { Control, useController } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { z } from 'zod';
+import clsx from "clsx";
+import { useParams } from "next/navigation";
+import { ApiAnswerType, ApiAnswerTypeAction } from "prisma-package";
+import React, { FC, useEffect, useId, useState } from "react";
+import { useController } from "react-hook-form";
+import toast from "react-hot-toast";
+import { TabProps } from "./components.types";
 
-export const ApiTab: FC<{
-  control: Control<z.infer<typeof UpdateAppFormSchema>>;
-}> = ({ control }) => {
+export const ApiTab: FC<TabProps> = ({ control }) => {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const { field: apiAnswerType } = useController({
     control,
-    name: 'apiAnswerType',
+    name: "apiAnswerType",
   });
   const { field: apiAnswerTypeJsonUser } = useController({
     control,
-    name: 'apiAnswerTypeJsonUser',
+    name: "apiAnswerTypeJsonUser",
   });
   const { field: apiAnswerTypeJsonModerator } = useController({
     control,
-    name: 'apiAnswerTypeJsonModerator',
+    name: "apiAnswerTypeJsonModerator",
   });
   const { field: apiAnswerTypeLanding } = useController({
     control,
-    name: 'apiAnswerTypeLanding',
+    name: "apiAnswerTypeLanding",
   });
   const { field: apiAnswerTypeAction } = useController({
     control,
-    name: 'apiAnswerTypeAction',
+    name: "apiAnswerTypeAction",
   });
   const { field: apiAnswerTypeActionText } = useController({
     control,
-    name: 'apiAnswerTypeActionText',
+    name: "apiAnswerTypeActionText",
   });
   const { field: apiAnswerTypeActionRedirect } = useController({
     control,
-    name: 'apiAnswerTypeActionRedirect',
+    name: "apiAnswerTypeActionRedirect",
   });
 
   const apiAnswerTypeLandingId = useId();
@@ -59,7 +56,7 @@ export const ApiTab: FC<{
     reader.onload = (e) => {
       if (e.target?.result) {
         apiAnswerTypeLanding.onChange(e.target.result);
-        toast.success('Файл загружен!');
+        toast.success("Файл загружен!");
       }
     };
 
@@ -68,7 +65,7 @@ export const ApiTab: FC<{
 
   useEffect(() => {
     if (apiAnswerTypeLanding.value) {
-      setUploadedFileName('index.html');
+      setUploadedFileName("index.html");
     }
   }, [apiAnswerTypeLanding.value]);
 
@@ -128,8 +125,8 @@ export const ApiTab: FC<{
                   type="button"
                   role="tab"
                   className={clsx(
-                    'inline-flex cursor-pointer items-center justify-center rounded-sm px-4 py-2 text-sm font-medium whitespace-nowrap ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
-                    !isActive && 'bg-background text-foreground shadow-sm',
+                    "inline-flex cursor-pointer items-center justify-center rounded-sm px-4 py-2 text-sm font-medium whitespace-nowrap ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+                    !isActive && "bg-background text-foreground shadow-sm"
                   )}
                   onClick={() => setIsActive(false)}
                 >
@@ -139,8 +136,8 @@ export const ApiTab: FC<{
                   type="button"
                   role="tab"
                   className={clsx(
-                    'inline-flex cursor-pointer items-center justify-center rounded-sm px-4 py-2 text-sm font-medium whitespace-nowrap ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
-                    isActive && 'bg-background text-foreground shadow-sm',
+                    "inline-flex cursor-pointer items-center justify-center rounded-sm px-4 py-2 text-sm font-medium whitespace-nowrap ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+                    isActive && "bg-background text-foreground shadow-sm"
                   )}
                   onClick={() => setIsActive(true)}
                 >
@@ -177,7 +174,7 @@ export const ApiTab: FC<{
                 )}
 
                 <div className="mt-2 text-muted-foreground">
-                  Ответ содержит ссылку под ключём{' '}
+                  Ответ содержит ссылку под ключём{" "}
                   <span className="rounded bg-muted p-1 font-mono text-[#d19a66]">
                     URL
                   </span>
@@ -204,7 +201,7 @@ export const ApiTab: FC<{
               <label
                 htmlFor={apiAnswerTypeLandingId}
                 className={clsx(
-                  'absolute inset-0 flex cursor-pointer flex-col items-center justify-center bg-black/50 opacity-100 transition-opacity duration-300',
+                  "absolute inset-0 flex cursor-pointer flex-col items-center justify-center bg-black/50 opacity-100 transition-opacity duration-300"
                 )}
               >
                 <svg
@@ -226,7 +223,7 @@ export const ApiTab: FC<{
                 <p className="text-center text-sm text-white">
                   {uploadedFileName
                     ? `Загружен файл: ${uploadedFileName}`
-                    : 'Перетащите новый index.html файл или кликните для выбора'}
+                    : "Перетащите новый index.html файл или кликните для выбора"}
                 </p>
               </label>
             </div>

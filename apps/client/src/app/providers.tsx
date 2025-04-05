@@ -1,11 +1,13 @@
-'use client';
-// Since QueryClientProvider relies on useContext under the hood, we have to put 'use client' on top
+"use client";
+import { api, loginRoute } from "@/lib";
 import {
   isServer,
   QueryClient,
   QueryClientProvider,
-} from '@tanstack/react-query';
-import { PropsWithChildren } from 'react';
+} from "@tanstack/react-query";
+import { AxiosError, AxiosResponse } from "axios";
+import { useRouter } from "next/navigation";
+import { FC, PropsWithChildren, useEffect } from "react";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -36,7 +38,7 @@ function getQueryClient() {
   }
 }
 
-export default function Providers({ children }: PropsWithChildren) {
+export function Providers({ children }: PropsWithChildren) {
   // NOTE: Avoid useState when initializing the query client if you don't
   //       have a suspense boundary between this and the code that may
   //       suspend because React will throw away the client on the initial
@@ -47,3 +49,38 @@ export default function Providers({ children }: PropsWithChildren) {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
 }
+
+export const ApiInterceptor: FC = () => {
+  // const router = useRouter();
+  // useEffect(() => {
+  //   const interceptor = api.interceptors.response.use(
+  //     (response: AxiosResponse) => {
+  //       return response; // No action needed for successful responses
+  //     },
+  //     (error: AxiosError) => {
+  //       const { response } = error;
+
+  //       // Case 1: 401 Unauthorized → Redirect to login
+  //       if (response?.status === 401) {
+  //         router.push(loginRoute);
+  //       }
+
+  //       // Case 2: 404 on `/api/users/current` → Redirect to login
+  //       if (
+  //         response?.status === 404 &&
+  //         response.config.url?.includes("/api/users/current")
+  //       ) {
+  //         router.push(loginRoute);
+  //       }
+
+  //       return Promise.reject(error);
+  //     }
+  //   );
+
+  //   return () => {
+  //     api.interceptors.response.eject(interceptor);
+  //   };
+  // }, [router]);
+
+  return null;
+};

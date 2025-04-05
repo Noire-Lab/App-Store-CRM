@@ -11,7 +11,17 @@ export class LoginDto {
 }
 
 export class RegisterDto
-  implements Omit<User, 'id' | 'updatedAt' |  'createdAt'>
+  implements
+    Omit<
+      User,
+      | 'id'
+      | 'updatedAt'
+      | 'createdAt'
+      | 'chatId'
+      | 'telegramUsername'
+      | 'telegramChatId'
+      | 'telegramLink'
+    >
 {
   @IsString()
   name: string;

@@ -7,30 +7,30 @@ export class JSONDataService {
   constructor(private prisma: PrismaService) {}
 
   async findAll() {
-    return this.prisma.jSONData.findMany({});
+    return this.prisma.jsonData.findMany({});
   }
 
-  async findOne(id: string) {
-    return this.prisma.jSONData.findUnique({
+  async find(id: string) {
+    return this.prisma.jsonData.findUnique({
       where: { id },
     });
   }
 
   async create(data: CreateJSONDataDto) {
-    return this.prisma.jSONData.create({
+    return this.prisma.jsonData.create({
       data,
     });
   }
 
   async update(id: string, data: UpdateJSONDataDto) {
-    return this.prisma.jSONData.update({
+    return this.prisma.jsonData.update({
       where: { id },
       data,
     });
   }
 
   async delete(id: string) {
-    const jsondata = await this.prisma.jSONData.findUnique({
+    const jsondata = await this.prisma.jsonData.findUnique({
       where: { id },
     });
 
@@ -38,7 +38,7 @@ export class JSONDataService {
       return null;
     }
 
-    return this.prisma.jSONData.delete({
+    return this.prisma.jsonData.delete({
       where: { id },
     });
   }

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 import {
   appsRoute,
   deleteApp,
@@ -7,34 +7,39 @@ import {
   NestHttpException,
   updateApp,
   useDeepCompareEffect,
-} from '@/lib';
-import { UpdateAppFormSchema } from '@crm/shared';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
+} from "@/lib";
+import { getLatestAppStatus, UpdateAppFormSchema } from "@crm/shared";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import {
   useParams,
   usePathname,
   useRouter,
   useSearchParams,
-} from 'next/navigation';
-import { RoleAccess } from 'prisma-package';
-import { useEffect, useId, useLayoutEffect, useMemo } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { z } from 'zod';
-import { AxiosError } from 'axios';
-import { general, tabsList } from './data';
-import { AppTabs } from './components/AppTabs';
-import { GeoTab } from './components/GeoTab';
-// import tabs from "../page"
+} from "next/navigation";
+import { RoleAccess } from "prisma-package";
+import { useEffect, useId, useLayoutEffect, useMemo } from "react";
+import { SubmitHandler, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { z } from "zod";
+import { AxiosError } from "axios";
+import { general, tabsList } from "./helpers";
+import { AppTabs } from "./components/AppTabs";
+import { GeoTab } from "./components/GeoTab";
+import { Chip } from "@/components/ui/Chip";
+import {
+  getStatusColors,
+  isAppFailed,
+} from "@/lib/helpers";
+import { DotIcon } from "@/assets/svg";
 
 export default function Page() {
   const formId = useId();
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const tab = searchParams.get('tab');
+  const tab = searchParams.get("tab");
   const pathname = usePathname();
   const id = params.id;
   const queryClient = useQueryClient();
@@ -47,11 +52,11 @@ export default function Page() {
   }, [id]);
 
   const { data, isSuccess } = useQuery({
-    queryKey: ['counter', 'apps', id],
+    queryKey: ["counter", "apps", id],
     queryFn: () => getApp(id),
   });
   const { data: user } = useQuery({
-    queryKey: ['user'],
+    queryKey: ["user"],
     queryFn: () => getUser(),
   });
 
@@ -80,13 +85,13 @@ export default function Page() {
   } = useForm<z.infer<typeof UpdateAppFormSchema>>({
     // resolver: zodResolver(UpdateAppFormSchema),
     defaultValues: {
-      apiKey: app?.apiKey ?? '',
-      mainLink: app?.mainLink ?? '',
-      name: app?.name ?? '',
-      apiLink: app?.apiLink ?? '',
-      apiClickLink: app?.apiClickLink ?? '',
-      notes: app?.notes ?? '',
-      appStoreLink: app?.appStoreLink ?? '',
+      apiKey: app?.apiKey ?? "",
+      mainLink: app?.mainLink ?? "",
+      name: app?.name ?? "",
+      apiLink: app?.apiLink ?? "",
+      apiClickLink: app?.apiClickLink ?? "",
+      notes: app?.notes ?? "",
+      appStoreLink: app?.appStoreLink ?? "",
       isAllGeoAllowed: app?.isAllGeoAllowed,
       geo: [],
       geoBlocked: [],
@@ -95,65 +100,66 @@ export default function Page() {
 
   useDeepCompareEffect(() => {
     if (app) {
-      setValue('apiKey', app?.apiKey);
-      setValue('apiLink', app?.apiLink);
-      setValue('apiClickLink', app?.apiClickLink);
-      setValue('name', app?.name);
-      setValue('domain', app?.domain.url);
-
-      app?.apiAnswerType && setValue('apiAnswerType', app?.apiAnswerType);
-      app?.contactEmail && setValue('contactEmail', app?.contactEmail);
-      app?.supportLink && setValue('supportLink', app?.supportLink);
+      setValue("name", app?.name);
+      app?.apiKey && setValue("apiKey", app?.apiKey);
+      app?.apiLink && setValue("apiLink", app?.apiLink);
+      app?.apiClickLink && setValue("apiClickLink", app?.apiClickLink);
+      app?.domain?.url && setValue("domain", app?.domain?.url);
+      app?.apiAnswerType && setValue("apiAnswerType", app?.apiAnswerType);
+      app?.contactEmail && setValue("contactEmail", app?.contactEmail);
+      app?.supportLink && setValue("supportLink", app?.supportLink);
       app?.privacyPolicyLink &&
-        setValue('privacyPolicyLink', app?.privacyPolicyLink);
+        setValue("privacyPolicyLink", app?.privacyPolicyLink);
 
       app?.apiAnswerTypeJsonUser &&
-        setValue('apiAnswerTypeJsonUser', app?.apiAnswerTypeJsonUser);
+        setValue("apiAnswerTypeJsonUser", app?.apiAnswerTypeJsonUser);
       app?.apiAnswerTypeJsonModerator &&
-        setValue('apiAnswerTypeJsonModerator', app?.apiAnswerTypeJsonModerator);
+        setValue("apiAnswerTypeJsonModerator", app?.apiAnswerTypeJsonModerator);
       app?.apiAnswerTypeLanding &&
-        setValue('apiAnswerTypeLanding', app?.apiAnswerTypeLanding?.toString());
+        setValue("apiAnswerTypeLanding", app?.apiAnswerTypeLanding?.toString());
 
       app?.apiAnswerTypeAction &&
-        setValue('apiAnswerTypeAction', app?.apiAnswerTypeAction);
+        setValue("apiAnswerTypeAction", app?.apiAnswerTypeAction);
       app?.apiAnswerTypeActionText &&
-        setValue('apiAnswerTypeActionText', app?.apiAnswerTypeActionText);
+        setValue("apiAnswerTypeActionText", app?.apiAnswerTypeActionText);
       app?.apiAnswerTypeActionRedirect &&
         setValue(
-          'apiAnswerTypeActionRedirect',
-          app?.apiAnswerTypeActionRedirect,
+          "apiAnswerTypeActionRedirect",
+          app?.apiAnswerTypeActionRedirect
         );
 
-      app?.appStoreLink && setValue('appStoreLink', app?.appStoreLink);
-      app?.mainLink && setValue('mainLink', app?.mainLink);
-      app?.notes && setValue('notes', app?.notes);
-      app?.isAllGeoAllowed && setValue('isAllGeoAllowed', app?.isAllGeoAllowed);
-      app?.geo && setValue('geo', app?.geo);
-      app?.geoBlocked && setValue('geoBlocked', app?.geoBlocked);
+      app?.appStoreLink && setValue("appStoreLink", app?.appStoreLink);
+      app?.mainLink && setValue("mainLink", app?.mainLink);
+      app?.notes && setValue("notes", app?.notes);
+      app?.isAllGeoAllowed && setValue("isAllGeoAllowed", app?.isAllGeoAllowed);
+      app?.geo && setValue("geo", app?.geo);
+      app?.geoBlocked && setValue("geoBlocked", app?.geoBlocked);
     }
   }, [app]);
 
-  const isAllGeoAllowedWatcher = watch('isAllGeoAllowed');
+  const isAllGeoAllowedWatcher = watch("isAllGeoAllowed");
   const Component = useMemo(
-    () => tabsList[tab as keyof typeof tabsList]?.component ?? tabsList[general].component,
-    [tab, tabsList],
+    () =>
+      tabsList[tab as keyof typeof tabsList]?.component ??
+      tabsList[general].component,
+    [tab, tabsList]
   );
 
   const { mutateAsync: deleteAppMutateAsync } = useMutation({
-    mutationKey: ['counter', 'apps', id],
+    mutationKey: ["counter", "apps", id],
     mutationFn: () => deleteApp(id),
     onSuccess: (data) => {
       if (data?.result?.id) {
-        queryClient.invalidateQueries({ queryKey: ['counter'] });
-        queryClient.invalidateQueries({ queryKey: ['apps'] });
-        toast.success('Приложение удалено!');
+        queryClient.invalidateQueries({ queryKey: ["counter"] });
+        queryClient.invalidateQueries({ queryKey: ["apps"] });
+        toast.success("Приложение удалено!");
         router.push(appsRoute);
       } else {
-        toast.error('Something Gone Wrong.');
+        toast.error("Something Gone Wrong.");
       }
     },
     onError: (error: AxiosError<NestHttpException>) => {
-      toast.error(error.response?.data?.message ?? 'Something Gone Wrong.');
+      toast.error(error.response?.data?.message ?? "Something Gone Wrong.");
     },
   });
 
@@ -167,28 +173,28 @@ export default function Page() {
     mutationFn: updateApp,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [id] });
-      setValue('apiLink', data?.result?.apiLink!);
-      toast.success('Изменения сохранены!');
+      setValue("apiLink", data?.result?.apiLink!);
+      toast.success("Изменения сохранены!");
     },
     onError: (error: AxiosError<NestHttpException>) => {
-      toast.error(error.response?.data?.message ?? 'Something Gone Wrong.');
+      toast.error(error.response?.data?.message ?? "Something Gone Wrong.");
     },
   });
 
   const onSubmit: SubmitHandler<z.infer<typeof UpdateAppFormSchema>> = async (
-    data,
+    data
   ) => {
     try {
-      console.info(data, 'data send');
+      // console.info(data, "data send");
       await updateAppMutateAsync({ id, dto: data });
     } catch (error) {
-      toast.error('Something Gone Wrong.');
+      toast.error("Something Gone Wrong.");
     }
   };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key === 's') {
+      if (e.ctrlKey && e.key === "s") {
         e.preventDefault();
         const formEl = document.getElementById(formId);
         if (formEl && formEl instanceof HTMLFormElement) {
@@ -197,17 +203,27 @@ export default function Page() {
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const isAllGeoAllowed = watch('isAllGeoAllowed');
-
   useEffect(() => {
-    if (!isAllGeoAllowed) {
-      setValue('geoBlocked', []);
+    if (!isAllGeoAllowedWatcher) {
+      setValue("geoBlocked", []);
     }
-  }, [isAllGeoAllowed]);
+  }, [isAllGeoAllowedWatcher]);
+
+  const zeroLengthStatuses = useMemo(
+    () => Boolean(app?.appStatusHistory && app?.appStatusHistory.length > 0),
+    [app?.appStatusHistory]
+  );
+
+  if (!app) return null;
+  const status = getLatestAppStatus(app.appStatusHistory)!.appStoreState;
+  const { color } = getStatusColors(status);
+  const isRemoved = isAppFailed(status);
+  const hasIcon = Boolean(app?.icon);
+  const { linkedToCrm } = app;
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4">
@@ -220,95 +236,109 @@ export default function Page() {
           <div className="false rounded-lg bg-muted/40 md:min-h-[calc(100vh-112px)]">
             <div className="justify-between border-b p-5 max-sm:space-y-3 sm:flex">
               <div className="flex items-center gap-2 space-y-2 sm:w-3/6">
-                <div
-                  className="relative w-full"
-                  id=":r71:-form-item"
-                  aria-describedby=":r71:-form-item-description"
-                  aria-invalid="false"
-                >
-                  <div className="flex items-center gap-2">
-                    <div className="relative">
-                      <svg
-                        className="lucide lucide-ban absolute top-[30%] left-[30%] z-10 size-4 text-red-500"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="m4.9 4.9 14.2 14.2"></path>
-                      </svg>
-                      <span className="relative flex size-10 shrink-0 overflow-hidden rounded-xl opacity-25 grayscale filter">
-                        <img
-                          className="aspect-square h-full w-full"
-                          src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a0/e3/fe/a0e3fef9-7bb6-b4c6-4783-962914ce953b/AppIcon60x60@2x.png/120x120bb.png"
-                        />
-                      </span>
-                    </div>
-                    <div className="grid gap-1">
-                      <div className="flex justify-between gap-2">
-                        <span className="flex min-w-0 items-center gap-2 truncate font-medium">
-                          <span className="text-red-500">{app?.name}</span>
+                <div className="relative w-full" id=":r71:-form-item">
+                  {linkedToCrm && (
+                    <div className="flex items-center gap-2">
+                      <div className="relative">
+                        {isRemoved && (
+                          <svg
+                            className="lucide lucide-ban absolute top-[30%] left-[30%] z-10 size-4 text-red-500"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="m4.9 4.9 14.2 14.2" />
+                          </svg>
+                        )}
+                        <span
+                          className={`relative flex shrink-0 overflow-hidden rounded-xl ${
+                            hasIcon && isRemoved
+                              ? "size-10 opacity-25 grayscale"
+                              : "size-12"
+                          }`}
+                        >
+                          {hasIcon ? (
+                            <img
+                              className="aspect-square object-cover h-full w-full"
+                              src={app.icon!}
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center bg-muted rounded-xl">
+                              {app.name[0].toUpperCase()}
+                            </span>
+                          )}
                         </span>
-                        <div>
-                          <div className="max-md:hidden">
-                            <div className="inline-flex items-center rounded-lg border border-none bg-red-500/25 px-2.5 py-0.5 text-xs font-semibold text-red-500 transition-colors hover:bg-red-500/25 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none">
-                              {app?.status}
+                      </div>
+
+                      <div className="grid gap-1">
+                        <div className="flex justify-between gap-2">
+                          <span className="flex min-w-0 items-center gap-2 truncate font-medium">
+                            <span className={color}>{app?.name}</span>
+                          </span>
+                          <div className="flex items-center">
+                            {zeroLengthStatuses && status && (
+                              <Chip status={status} />
+                            )}
+                            <div className="md:hidden">
+                              <button>
+                                <div className="inline-flex items-center rounded-lg border border-none bg-red-500/25 p-1.5 text-xs font-semibold text-red-500 transition-colors hover:bg-red-500/25 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none">
+                                  <svg
+                                    className="lucide lucide-ban size-4"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  >
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m4.9 4.9 14.2 14.2" />
+                                  </svg>
+                                </div>
+                              </button>
                             </div>
                           </div>
-                          <div className="md:hidden">
-                            <button data-state="closed">
-                              <div className="inline-flex items-center rounded-lg border border-none bg-red-500/25 p-1.5 text-xs font-semibold text-red-500 transition-colors hover:bg-red-500/25 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none">
-                                <svg
-                                  className="lucide lucide-ban size-4"
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  width="24"
-                                  height="24"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <circle cx="12" cy="12" r="10"></circle>
-                                  <path d="m4.9 4.9 14.2 14.2"></path>
-                                </svg>
-                              </div>
-                            </button>
-                          </div>
                         </div>
+                        <span className="flex text-xs text-muted-foreground max-md:hidden">
+                          {app?.appStoreId && (
+                            <>
+                              ID: {app.appStoreId}
+                              <DotIcon className="lucide lucide-dot text-muted-foreground size-4" />
+                            </>
+                          )}
+                          {app?.appleAccount?.count && (
+                            <> Аккаунт: {app.appleAccount.count}</>
+                          )}
+                          {app?.bundleId && (
+                            <>
+                              <DotIcon className="lucide lucide-dot text-muted-foreground size-4" />
+                              {app.bundleId}
+                            </>
+                          )}
+                        </span>
                       </div>
-                      <span className="flex text-xs text-muted-foreground">
-                        {/* {app?.} */}
-                        com.lvlvsport.verneltlz
-                        <svg
-                          className="lucide lucide-dot size-4 text-muted-foreground"
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <circle cx="12.1" cy="12.1" r="1"></circle>
-                        </svg>
-                        Аккаунт: 128
-                      </span>
                     </div>
-                  </div>
+                  )}
+                  {!linkedToCrm && (
+                    <input
+                      type="text"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                      {...register("name")}
+                    />
+                  )}
                 </div>
               </div>
               <div className="flex h-full justify-between gap-3">
-                <Link href="/analytics/app/cm739mqqw004x5zhz81s0kxxx">
+                <Link href={`/analytics/app/${id}`}>
                   <button className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50">
                     <span>Аналитика</span>
                   </button>
@@ -342,7 +372,7 @@ export default function Page() {
                   data-orientation="horizontal"
                 >
                   <AppTabs />
-                  <Component control={control} />
+                  <Component control={control} app={app} />
                 </div>
               </div>
 

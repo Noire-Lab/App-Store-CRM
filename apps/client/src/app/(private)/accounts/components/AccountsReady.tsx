@@ -1,0 +1,57 @@
+import { getAppleAccounts } from "@/lib";
+import { useQuery } from "@tanstack/react-query";
+import { FC, Fragment, useEffect, useMemo, useState } from "react";
+import { AccountItem } from "./AccountItem";
+
+export const AccountsReady: FC = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const { data, refetch } = useQuery({
+    queryKey: ["apple-accounts-ready"],
+    queryFn: () => getAppleAccounts({ email: searchQuery, status: "ready" }),
+  });
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      refetch();
+    }, 300);
+
+    return () => clearTimeout(handler);
+  }, [searchQuery, refetch]);
+
+  const zeroLength = useMemo(
+    () => Boolean(data?.result && data.result.length > 0),
+    [data?.result]
+  );
+
+  return (
+    <Fragment>
+      {zeroLength && (
+        <form className="mx-3 mt-3">
+          <input
+            type="text"
+            className="cursor-pointer flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            placeholder="Поиск..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </form>
+      )}
+      <div className="relative max-h-[calc(100svh-213px)] flex-1 overflow-hidden">
+        <div className="h-full w-full overflow-x-auto overflow-y-hidden rounded-[inherit]">
+          <div className="space-y-3 p-3">
+            {zeroLength &&
+              data?.result?.map((appleAccount) => {
+                return (
+                  <AccountItem
+                    key={appleAccount.id}
+                    appleAccount={appleAccount}
+                  />
+                );
+              })}
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};

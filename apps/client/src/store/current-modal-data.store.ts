@@ -1,4 +1,4 @@
-import { JSONData, Prisma } from 'prisma-package';
+import { JsonData, Prisma } from 'prisma-package';
 import { create } from 'zustand';
 
 export type Store<T> = {
@@ -17,4 +17,4 @@ export const useClickAnalyticModalStore =
     Prisma.ClickAnalyticGetPayload<{ include: { app: true } }>
   >();
 
-export const useJSONDataStore = useCurrentModalDataStore<JSONData>();
+export const useJSONDataStore = useCurrentModalDataStore<JsonData>();

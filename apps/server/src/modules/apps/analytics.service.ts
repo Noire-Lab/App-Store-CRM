@@ -14,7 +14,7 @@ import { catchError, firstValueFrom } from 'rxjs';
 import { UAParser } from 'ua-parser-js';
 import { PrismaService } from '../prisma/prisma.service';
 import { AnalyticsQueryDto } from './apps.dto';
-import { getIp, isAppleModerator } from './helpers';
+import { getIp, isAppleModerator } from '../../common/utils/helpers';
 
 const unkwn = 'Неизвестно';
 
@@ -70,7 +70,7 @@ export class AnalyticsService {
     });
   }
 
-  async findOne(id: string) {
+  async find(id: string) {
     return this.prisma.app.findUnique({
       where: { id },
       include: {

@@ -1,22 +1,26 @@
-import { Aside } from '@/components/Aside';
-import { ChangeNameModal } from '@/components/ChangeNameModal';
-import { ChangePasswordModal } from '@/components/ChangePasswordModal';
-import { CreateAccountModal } from '@/components/CreateAccountModal';
-import { Main } from '@/components/Main';
-import { PropsWithChildren } from 'react';
+import { Aside } from "@/app/(private)/aside";
+import { ChangeNameModal } from "@/components/modals/ChangeNameModal";
+import { ChangePasswordModal } from "@/components/modals/ChangePasswordModal";
+import { CreateAccountModal } from "@/components/modals/CreateAccountModal";
+import { Main } from "@/app/(private)/main";
+import { PropsWithChildren } from "react";
 import {
   AddJsonDataModal,
   EditJsonDataModal,
-} from './apps/[id]/components/JsonTab';
-import { ClickInfoModal } from '@/components/ClickInfoModal';
-import { NewUserModal } from '@/components/NewUserModal';
-import { PushModal } from '@/components/PushModal';
+} from "./apps/[id]/components/JsonTab";
+import { ClickInfoModal } from "@/components/modals/ClickInfoModal";
+import { NewUserModal } from "@/components/modals/NewUserModal";
+import { PushModal } from "@/components/modals/PushModal";
+import { GroupChatTelegramModal } from "@/components/modals/GroupChatTelegramModal";
 
 export default function Layout({ children }: PropsWithChildren) {
+
+  // min-h-dvh max-h-dvh min-w-dwh max-w-dwh overflow-hidden w-full
   return (
-    <div className="group/sidebar-wrapper has-[[data-variant=inset]]:bg-sidebar min-h-svh w-full bg-sidebar-background sm:flex">
+    <div className="bg-sidebar-background sm:flex">
       <Aside />
       <Main>{children}</Main>
+
       <CreateAccountModal />
       <ChangeNameModal />
       <ChangePasswordModal />
@@ -25,6 +29,7 @@ export default function Layout({ children }: PropsWithChildren) {
       <ClickInfoModal />
       <NewUserModal />
       <PushModal />
+      <GroupChatTelegramModal />
     </div>
   );
 }

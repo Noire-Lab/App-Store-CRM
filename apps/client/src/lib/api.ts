@@ -1,22 +1,18 @@
-// 'use server';
-import baseAxios from 'axios';
-import { loginRoute } from './routes';
-import { redirect } from 'next/navigation';
+import baseAxios from "axios";
 
 export const api = baseAxios.create({
   withCredentials: true,
-  // validateStatus: (status) => status < 500,
   baseURL:
-    process.env.NODE_ENV === 'production'
+    process.env.NODE_ENV === "production"
       ? process.env.BACKEND_URL
-      : 'http://localhost:5001',
+      : "http://localhost:5001",
+  // validateStatus: (status) => status < 500,
 });
 
 // api.interceptors.response.use(
 //   (response) => {
-//     console.log('1 intercept');
+//     console.log('intercept');
 //     if (response.status === 401) {
-//       console.log(response.status, '2 intercept');
 //       // Client-side redirect using window.location
 //       // window.location.href = loginRoute;
 //       // redirect(loginRoute)

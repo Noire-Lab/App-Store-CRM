@@ -1,14 +1,15 @@
+import { AnalyticsClicksSearchFormSchema } from '@crm/shared';
 import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsDateString,
   IsEnum,
   IsInt,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
-  IsUrl,
+  IsUrl
 } from 'class-validator';
 import {
   ApiAnswerType,
@@ -16,7 +17,6 @@ import {
   App,
   Country,
 } from 'prisma-package';
-import { AnalyticsClicksSearchFormSchema } from '@crm/shared';
 import { z } from 'zod';
 
 export class CreateAppDto
@@ -162,4 +162,44 @@ export class AnalyticsQueryDto
   @IsOptional()
   @IsString()
   os?: string | undefined;
+}
+
+
+export class GetAppsQuery {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  domain?: string;
+
+  @IsOptional()
+  @IsString()
+  apiKey?: string;
+
+  @IsOptional()
+  @IsString()
+  username?: string;
+
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  endDate?: string;
+
+  @IsOptional()
+  @IsString()
+  sortBy?: string;
+
+  @IsOptional()
+  @IsEnum(['asc', 'desc'], { message: 'sortOrder must be "asc" or "desc"' })
+  sortOrder?: 'asc' | 'desc';
+
+  @IsOptional()
+  @Transform(({ value }) => value === 'true')
+  @IsBoolean()
+  linkedToCrm?: boolean;
 }

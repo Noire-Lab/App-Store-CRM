@@ -1,4 +1,4 @@
-import { PushButton } from '@/components/PushModal';
+import { PushButton } from '@/components/modals/PushModal';
 import { UpdateAppFormSchema } from '@crm/shared';
 import React, { FC } from 'react';
 import { Control } from 'react-hook-form';

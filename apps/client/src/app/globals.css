@@ -11,22 +11,6 @@
   }
 }
 
-/* For Chrome, Safari, Edge, and Opera */
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* For Firefox */
-input[type="number"] {
-  -moz-appearance: textfield;
-}
-
-button {
-  cursor: pointer;
-}
-
 @theme {
   --sidebar-width: 288px;
   --breakpoint-3xl: 112rem;
@@ -103,19 +87,30 @@ button {
   }
 }
 
-* {
-  border-color: var(--color-border);
+@layer base {
+  *:not([class*="border-"]) {
+    border-color: var(--color-border, currentColor);
+  }
+}
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border, currentColor);
+  }
 }
 
 body {
   color: var(--color-foreground);
-  background: var(--color-background);
+  background: var(--background);
   font-family: var(--font-inter-sans);
 }
 
 ::-webkit-scrollbar {
   width: 8px;
-  height: 10px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -128,12 +123,12 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  border-radius: 3px;
+  /* border-radius: 3px; */
 }
 
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-track:hover {
-  background-color: hsl(var(--background));
+  background-color: var(--sidebar-background);
 }
 
 /* .ring-background {
@@ -150,4 +145,21 @@ body {
 
 .ring-offset-background {
   --tw-ring-offset-color: hsl(var(--background));
+}
+
+
+/* For Chrome, Safari, Edge, and Opera */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* For Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+a,button {
+  cursor: pointer;
 }

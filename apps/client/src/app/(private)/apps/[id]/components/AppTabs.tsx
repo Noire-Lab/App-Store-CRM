@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useRef, useState } from 'react';
-import { tabsList } from '../data';
+import { tabsList } from '../helpers';
 
 export const AppTabs = () => {
   const params = useParams();

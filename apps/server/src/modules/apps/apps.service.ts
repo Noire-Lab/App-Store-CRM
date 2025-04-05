@@ -1,27 +1,20 @@
 import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateAppDto, UpdateAppDto } from './apps.dto';
-import { AppService } from '../app/app.service';
-import { ApiAnswerType, ApiAnswerTypeAction, Prisma } from 'prisma-package';
-import * as fs from 'fs';
-import * as path from 'path';
-import { join } from 'node:path';
 import { Request, Response } from 'express';
+import * as fs from 'fs';
 import * as geoip from 'geoip-lite';
-import { UAParser } from 'ua-parser-js';
-import { getIp, isAppleModerator } from './helpers';
-import { AppResponse } from '@crm/shared';
+import { join } from 'node:path';
+import * as path from 'path';
+import { ApiAnswerType, ApiAnswerTypeAction, Prisma } from 'prisma-package';
+import { getIp, isAppleModerator } from '../../common/utils/helpers';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateAppDto, GetAppsQuery, UpdateAppDto } from './apps.dto';
 
 export const LANDINGS_DIR = '/assets/landings';
 export const LANDINGS_PATH = join(process.cwd(), LANDINGS_DIR);
 
 @Injectable()
 export class AppsService {
-  constructor(
-    private prisma: PrismaService,
-    private appService: AppService,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
   async update(id: string, dto: UpdateAppDto) {
     const { geo, geoBlocked, domain, apiLink, ...data } = dto;
@@ -72,7 +65,7 @@ export class AppsService {
     return app;
   }
 
-  async findAll(filters: any) {
+  async findAll(filters: GetAppsQuery) {
     const {
       name,
       domain,
@@ -82,9 +75,13 @@ export class AppsService {
       endDate,
       sortBy,
       sortOrder,
+      linkedToCrm,
     } = filters;
 
     const where: Prisma.AppWhereInput = {};
+    if (linkedToCrm !== undefined) {
+      where.linkedToCrm = Boolean(linkedToCrm);
+    }
     if (name) where.name = { contains: name, mode: 'insensitive' };
     if (domain) where.domain = { url: domain };
     if (apiKey) where.apiKey = { contains: apiKey, mode: 'insensitive' };
@@ -103,17 +100,24 @@ export class AppsService {
       orderBy[sortBy] = sortOrder === 'desc' ? 'desc' : 'asc';
     }
 
-    return this.prisma.app.findMany({
+    const apps = await this.prisma.app.findMany({
       where,
       orderBy,
       include: {
         user: true,
         geo: true,
+        appleAccount: true,
+        appStatusHistory: {
+          orderBy: {
+            createdDate: 'desc',
+          },
+        },
       },
     });
+    return apps;
   }
 
-  async findOne(id: string) {
+  async find(id: string) {
     return this.prisma.app.findUnique({
       where: { id },
       include: {
@@ -121,12 +125,17 @@ export class AppsService {
         geo: true,
         geoBlocked: true,
         domain: true,
+        appleAccount: true,
+        appStatusHistory: true,
       },
     });
   }
 
-  async create(userId: string, data: CreateAppDto) {
-    const url = new URL(data.apiLink).origin;
+  async create(
+    userId: string,
+    { apiClickLink, apiKey, name, apiLink, notes }: CreateAppDto,
+  ) {
+    const url = new URL(apiLink).origin;
     const domain = await this.prisma.domain.upsert({
       where: {
         url,
@@ -138,25 +147,33 @@ export class AppsService {
     if (!domain) {
       throw new BadRequestException('Failed to create or update domain');
     }
+    const payload = {
+      name,
+      notes,
+      apiKey,
+      apiLink,
+      apiClickLink,
+      domainId: domain.id,
+      userId,
+    };
 
-    const app = await this.prisma.app.create({
-      data: {
-        name: data.name,
-        notes: data.notes,
-        apiKey: data.apiKey,
-        apiLink: data.apiLink,
-        apiClickLink: data.apiClickLink,
-        domainId: domain.id,
-        userId,
+    const app = await this.prisma.app.upsert({
+      where: { name },
+      create: payload,
+      update: { ...payload, linkedToCrm: true },
+      include: {
+        domain: true,
+        geo: true,
+        geoBlocked: true,
+        appleAccount: true,
+        appStatusHistory: true,
+        user: true,
       },
-      include: { domain: true, geo: true, geoBlocked: true },
     });
 
     if (!app) {
       throw new BadRequestException('Failed to create app');
     }
-
-    await this.appService.upsertCounter('APPS');
 
     return app;
   }
@@ -164,22 +181,15 @@ export class AppsService {
   async delete(id: string) {
     const app = await this.prisma.app.findUnique({
       where: { id },
-      select: { status: true },
     });
 
     if (!app) {
       return null;
     }
 
-    await this.appService.upsertCounter('APPS', 'decrement');
-    await this.appService.upsertCounter(app.status, 'decrement');
     return this.prisma.app.delete({
       where: { id },
     });
-  }
-
-  generateApiKey() {
-    return uuidv4().replace(/-/g, '');
   }
 
   private async createHtmlFile(id: string, str: string) {
@@ -210,7 +220,6 @@ export class AppsService {
       isAllowed = false;
     }
 
-    console.log(geo?.country);
     // const parser = new UAParser(userAgent);
     // const browser = parser.getBrowser();
     // const os = parser.getOS();
@@ -298,4 +307,37 @@ export class AppsService {
 
     res.status(HttpStatus.NOT_FOUND).send();
   }
+
+  // async createMany(userId: string, dataArray: CreateAppDto[]) {
+  //   const appData = await Promise.all(
+  //     dataArray.map(async (data) => {
+  //       const url = new URL(data.apiLink).origin;
+  //       const domain = await this.prisma.domain.upsert({
+  //         where: { url },
+  //         create: { url },
+  //         update: { url },
+  //       });
+
+  //       if (!domain) {
+  //         throw new BadRequestException('Failed to create or update domain');
+  //       }
+
+  //       return {
+  //         name: data.name,
+  //         notes: data.notes,
+  //         apiKey: data.apiKey,
+  //         apiLink: data.apiLink,
+  //         apiClickLink: data.apiClickLink,
+  //         domainId: domain.id,
+  //         userId,
+  //       };
+  //     }),
+  //   );
+
+  //   const apps = await this.prisma.app.createMany({
+  //     data: appData,
+  //   });
+
+  //   return apps;
+  // }
 }

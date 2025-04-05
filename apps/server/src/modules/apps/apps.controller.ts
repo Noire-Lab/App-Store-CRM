@@ -11,13 +11,15 @@ import {
   Param,
   Post,
   Put,
+  Query,
   Req,
-  Res
+  Res,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { RoleAccess } from 'prisma-package';
-import { CreateAppDto, UpdateAppDto } from './apps.dto';
+import { CreateAppDto, GetAppsQuery, UpdateAppDto } from './apps.dto';
 import { AppsService } from './apps.service';
+import { generateKeyV4 } from '@/common/utils/hash';
 
 @Controller('apps')
 export class AppsController {
@@ -27,18 +29,14 @@ export class AppsController {
   @AccessLevel(RoleAccess.USER)
   @Get('generate-api-key')
   async generateApiKey(@Res() res: Response) {
-    const key = this.appsService.generateApiKey();
+    const key = generateKeyV4();
     return res.status(HttpStatus.CREATED).json(new AppResponse(true, key));
   }
 
   @Get(':id')
-  async getOne(
-    @Param('id') id: string,
-    @Req() req: GuardedRequest,
-    @Res() res: Response,
-  ) {
+  async getOne(@Param('id') id: string, @Res() res: Response) {
     try {
-      const app = await this.appsService.findOne(id);
+      const app = await this.appsService.find(id);
       return app
         ? res.status(HttpStatus.OK).json(new AppResponse(true, app))
         : res.status(HttpStatus.NOT_FOUND).json(new AppResponse(false));
@@ -65,9 +63,9 @@ export class AppsController {
   }
 
   @Get()
-  async get(@Req() req: GuardedRequest, @Res() res: Response) {
+  async get(@Query() query: GetAppsQuery, @Res() res: Response) {
     try {
-      const apps = await this.appsService.findAll(req.query);
+      const apps = await this.appsService.findAll(query);
       return res.status(HttpStatus.OK).json(new AppResponse(true, apps));
     } catch (error) {
       return res
@@ -83,9 +81,7 @@ export class AppsController {
     @Param('id') id: string,
   ) {
     try {
-      console.log(body, 'coming');
       const app = await this.appsService.update(id, body);
-      console.log(app, 'result');
 
       if (app!) {
         return res.status(HttpStatus.OK).json(new AppResponse(true, app));

@@ -29,6 +29,10 @@ export class CreateUserDto
 }
 
 export class UpdateUserDto implements User {
+  telegramChatId: string | null;
+  telegramUsername: string | null;
+  telegramLink: string | null;
+
   id: string;
   name: string;
   email: string;
@@ -51,6 +55,10 @@ export class CurrentUserDto implements User {
   exp?: number | undefined;
   @Exclude()
   iat?: number | undefined;
+
+  telegramChatId: string | null;
+  telegramUsername: string | null;
+  telegramLink: string | null;
 
   constructor(partial: Partial<User>) {
     Object.assign(this, partial);

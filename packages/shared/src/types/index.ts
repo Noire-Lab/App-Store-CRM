@@ -5,20 +5,25 @@ export class AppResponse<T = undefined> {
   public isSuccess?: boolean;
 
   constructor(isSuccess: boolean, result?: T | undefined, error?: string) {
+    this.result = result;
     if (isSuccess) {
-      this.result = result;
       this.isError = false;
       this.isSuccess = true;
     } else {
       this.error = error;
-      this.result = undefined;
       this.isError = true;
       this.isSuccess = false;
     }
   }
 }
 
-export type CounterNames<T> = T | "APPS" | "ACCOUNTS" | "CLICK";
+export type CounterNames<T> = 
+| T 
+| "CLICK"
+| "ACCOUNT"
+| `ACCOUNT${number}`  // No space
+| `APPS${number}`
+| `CLICK${number}`;
 
 export type NonNullableFields<T> = {
   [P in keyof T]-?: NonNullable<T[P]>; // -? removes optional

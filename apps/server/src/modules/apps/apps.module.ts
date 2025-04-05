@@ -1,11 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AppsController } from './apps.controller';
 import { AppsService, LANDINGS_PATH } from './apps.service';
-import { AppService } from '../app/app.service';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { AnalyticsController } from './analytics.controller';
 import { AnalyticsService } from './analytics.service';
-import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
@@ -15,7 +13,7 @@ import { HttpModule } from '@nestjs/axios';
     }),
   ],
   controllers: [AppsController, AnalyticsController],
-  providers: [AppsService, AppService, AnalyticsService],
+  providers: [AppsService, AnalyticsService],
   exports: [AppsService, AnalyticsService],
 })
 export class AppsModule {}

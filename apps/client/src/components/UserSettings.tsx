@@ -1,37 +1,33 @@
-'use client';
-import { logout } from '@/app/actions/auth';
-import { getUser } from '@/lib';
-import { rolesTranslations } from '@crm/shared';
-import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import { Fragment, useActionState } from 'react';
+"use client";
+import { logout } from "@/app/actions/auth";
+import { getUser } from "@/lib";
+import { useMobileMenuStore } from "@/store/mobile.menu.store";
+import { rolesTranslations } from "@crm/shared";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { Fragment, useActionState } from "react";
 
-const settingsPopover = 'settings-popover';
+const settingsPopover = "settings-popover";
 
 export const UserSettings = () => {
   const { data: user } = useQuery({
-    queryKey: ['user'],
+    queryKey: ["user"],
     queryFn: getUser,
   });
-  const [state, action, pending] = useActionState(logout, undefined);
+  const [_, action] = useActionState(logout, undefined);
   const router = useRouter();
+  const setOpen = useMobileMenuStore((s) => s.setOpen);
 
   return (
     <Fragment>
       <button
         popoverTarget={settingsPopover}
-        data-sidebar="menu-button"
-        data-size="lg"
-        data-active="false"
         className="peer/menu-button text flex h-11 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm font-medium text-muted-foreground ring-sidebar-ring transition-[width,height,padding] outline-none group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!p-0.5 hover:bg-muted hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:bg-muted data-[state=open]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;>span:last-child]:truncate [&amp;>svg]:shrink-0"
         type="submit"
-        aria-haspopup="menu"
-        aria-expanded="false"
-        data-state="closed"
       >
         <span className="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-lg">
           <span className="flex h-full w-full items-center justify-center rounded-lg bg-muted">
-            {user?.name?.[0]?.toUpperCase() || ''}
+            {user?.name?.[0]?.toUpperCase() || ""}
           </span>
         </span>
         <div className="grid flex-1 text-left text-sm leading-tight">
@@ -41,7 +37,6 @@ export const UserSettings = () => {
           </span>
         </div>
         <svg
-          xmlns="http://www.w3.org/2000/svg"
           width="24"
           height="24"
           viewBox="0 0 24 24"
@@ -62,48 +57,38 @@ export const UserSettings = () => {
         popover="auto"
         className="fixed top-[calc(100dvh-200px)] left-[16px] z-50"
       >
-        <div
-          data-side="top"
-          data-align="end"
-          role="menu"
-          aria-orientation="vertical"
-          data-state="open"
-          dir="ltr"
-          className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-[--radix-dropdown-menu-trigger-width] min-w-56 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
-          tabIndex={-1}
-          data-orientation="vertical"
-        >
+        <div className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-[--radix-dropdown-menu-trigger-width] min-w-56 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-md">
           <div className="p-0 text-sm font-normal">
             <div className="flex items-center gap-2 p-2 text-left text-sm">
               <span className="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
                 <span className="flex h-full w-full items-center justify-center rounded-lg bg-muted">
-                  {user?.name?.[0]?.toUpperCase() || ''}
+                  {user?.name?.[0]?.toUpperCase() || ""}
                 </span>
               </span>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{user?.name}</span>
                 <span className="truncate text-xs">
                   <span className="font-medium text-orange-500">
-                     {user?.role && rolesTranslations[user?.role]}
+                    {user?.role && rolesTranslations[user?.role]}
                   </span>
                 </span>
               </div>
             </div>
           </div>
+
           <button
             className="w-full"
             popoverTarget={settingsPopover}
-            onClick={() => router.push('/user/settings')}
+            onClick={() => {
+              router.push("/user/settings");
+              setOpen(false);
+            }}
           >
             <div
               role="menuitem"
               className="relative flex cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm transition-colors outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
-              tabIndex={-1}
-              data-orientation="vertical"
-              data-radix-collection-item=""
             >
               <svg
-                xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
                 viewBox="0 0 24 24"
@@ -121,11 +106,7 @@ export const UserSettings = () => {
             </div>
           </button>
 
-          <div
-            role="separator"
-            aria-orientation="horizontal"
-            className="-mx-1 my-1 h-px bg-muted"
-          ></div>
+          <div role="separator" className="-mx-1 my-1 h-px bg-muted"></div>
           <form
             action={action}
             popoverTarget={settingsPopover}
@@ -134,13 +115,10 @@ export const UserSettings = () => {
             <button
               type="submit"
               role="menuitem"
+              onClick={() => setOpen(false)}
               className="relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm text-red-500 transition-colors outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
-              tabIndex={-1}
-              data-orientation="vertical"
-              data-radix-collection-item=""
             >
               <svg
-                xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
                 viewBox="0 0 24 24"

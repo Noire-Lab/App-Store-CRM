@@ -1,4 +1,4 @@
-import { Select, SelectOption } from '@/components/Select';
+import { Select, SelectOption } from '@/components/ui/Select';
 import { getDomains } from '@/lib';
 import { UpdateAppFormSchema } from '@crm/shared';
 import { useQuery } from '@tanstack/react-query';

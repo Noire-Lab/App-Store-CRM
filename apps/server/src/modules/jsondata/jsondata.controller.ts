@@ -21,7 +21,7 @@ export class JSONDataController {
   @Get(':id')
   async getOne(@Param('id') id: string, @Res() res: Response) {
     try {
-      const jsondata = await this.jsondataService.findOne(id);
+      const jsondata = await this.jsondataService.find(id);
       return jsondata
         ? res.status(HttpStatus.OK).json(new AppResponse(true, jsondata))
         : res.status(HttpStatus.NOT_FOUND).json(new AppResponse(false));
@@ -45,7 +45,7 @@ export class JSONDataController {
   @Get(':id')
   async getOneJson(@Param('id') id: string, @Res() res: Response) {
     try {
-      const jsondata = await this.jsondataService.findOne(id);
+      const jsondata = await this.jsondataService.find(id);
       if (!jsondata) {
         return res.status(HttpStatus.NOT_FOUND).json(new AppResponse(false));
       }

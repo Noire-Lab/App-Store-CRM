@@ -25,7 +25,6 @@ export class AnalyticsController {
     @Res() res: Response,
     @Query() query: AnalyticsQueryDto,
   ) {
-    console.log(query, 'query')
     try {
       const appsClicks = await this.analyticsService.findAll(query);
       return res.status(HttpStatus.OK).json(new AppResponse(true, appsClicks));
