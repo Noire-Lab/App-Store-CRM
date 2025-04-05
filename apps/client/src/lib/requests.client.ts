@@ -86,6 +86,13 @@ export async function deleteAppleAccount(id: string) {
 }
 
 export async function getTelegramLink() {
-  const { data } = await api.get<AppResponse<string>>(apiRoutes.telegram, {});
+  const { data } = await api.get<string>(apiRoutes.telegram);
+  return data;
+}
+
+export async function deleteTelegramLink(id: string) {
+  const { data } = await api.delete(
+    apiRoutes.telegram + `/${id}`
+  );
   return data;
 }

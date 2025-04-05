@@ -21,7 +21,6 @@ export class TelegramService implements OnModuleInit {
   constructor(
     private readonly configService: ConfigService,
     private readonly prisma: PrismaService,
-    private readonly eventEmitter: EventEmitter2,
   ) {
     this.config = this.configService.getOrThrow<AppConfig>(ConfigNames.APP);
     this.bot = new TelegramBot(this.config.telegramBotToken, {
@@ -88,6 +87,41 @@ export class TelegramService implements OnModuleInit {
     const { username } = await this.bot.getMe();
     const link = `https://t.me/${username}?start=${telegramToken.token}`;
     return link;
+  }
+
+  async unlinkTelegramAccount(telegramChatId: string) {
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { telegramChatId },
+        include: {
+          subscription: true,
+          telegramToken: true,
+        },
+      });
+
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      // Perform the unlinking
+      const result = await this.prisma.user.update({
+        where: { telegramChatId },
+        data: {
+          telegramChatId: null,
+          telegramUsername: null,
+          ...(user.subscription ? { subscription: { delete: true } } : {}),
+          ...(user.telegramToken ? { telegramToken: { delete: true } } : {}),
+        },
+      });
+
+      // Kick the user from the bot
+      await this.kickUserFromBot(telegramChatId);
+
+      return result;
+    } catch (error) {
+      this.logger.error('Failed to unlink Telegram account:', error);
+      throw error;
+    }
   }
 
   private async setupBotCommands() {
@@ -313,5 +347,30 @@ export class TelegramService implements OnModuleInit {
         this.bot.sendMessage(telegramChatId, TelegramBotText.START_ERROR);
       }
     });
+  }
+
+  private async kickUserFromBot(chatId: string) {
+    try {
+      // Send goodbye message
+      await this.bot.sendMessage(chatId, TelegramBotText.UNLINK, {
+        reply_markup: {
+          remove_keyboard: true,
+        },
+      });
+
+      // Try to remove the chat (works in private chats)
+      try {
+        await this.bot.deleteChatStickerSet(chatId);
+        await this.bot.leaveChat(chatId);
+      } catch (leaveError) {
+        this.logger.debug(
+          `Couldn't automatically leave chat ${chatId}`,
+          leaveError,
+        );
+      }
+    } catch (error) {
+      this.logger.error('Failed to kick user from bot:', error);
+      throw error;
+    }
   }
 }
