@@ -91,8 +91,11 @@ export async function getTelegramLink() {
 }
 
 export async function deleteTelegramLink(id: string) {
-  const { data } = await api.delete(
-    apiRoutes.telegram + `/${id}`
-  );
+  const { data } = await api.delete(apiRoutes.telegram + `/${id}`);
+  return data;
+}
+
+export async function getTelegramGroups() {
+  const { data } = await api.get<AppResponse>(apiRoutes.telegramGroups);
   return data;
 }

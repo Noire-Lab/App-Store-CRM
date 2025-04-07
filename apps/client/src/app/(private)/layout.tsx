@@ -14,8 +14,6 @@ import { PushModal } from "@/components/modals/PushModal";
 import { GroupChatTelegramModal } from "@/components/modals/GroupChatTelegramModal";
 
 export default function Layout({ children }: PropsWithChildren) {
-
-  // min-h-dvh max-h-dvh min-w-dwh max-w-dwh overflow-hidden w-full
   return (
     <div className="bg-sidebar-background sm:flex">
       <Aside />

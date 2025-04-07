@@ -1,14 +1,20 @@
-'use client';
-import { changePassword, NestHttpException } from '@/lib';
-import { useModalStore } from '@/store/modal.store';
-import { ChangePasswordFormSchema } from '@crm/shared';
-import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
-import clsx from 'clsx';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
+"use client";
+import { changePassword, getTelegramGroups, NestHttpException } from "@/lib";
+import { useModalStore } from "@/store/modal.store";
+import { ChangePasswordFormSchema } from "@crm/shared";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import clsx from "clsx";
+import { FC, useId } from "react";
+import {
+  Control,
+  SubmitHandler,
+  useController,
+  useForm,
+} from "react-hook-form";
+import { z } from "zod";
 
 export const GroupChatTelegramModal = function () {
   const open = useModalStore((s) => s.groupChatTelegramOpen);
@@ -16,6 +22,7 @@ export const GroupChatTelegramModal = function () {
   const queryClient = useQueryClient();
 
   const {
+    control,
     register,
     handleSubmit,
     clearErrors,
@@ -27,17 +34,17 @@ export const GroupChatTelegramModal = function () {
   });
 
   const { mutateAsync } = useMutation({
-    mutationKey: ['user'],
+    mutationKey: ["user"],
     mutationFn: changePassword,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user'] });
-      queryClient.invalidateQueries({ queryKey: ['change-password'] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["change-password"] });
       clearErrors();
       setOpen({ groupChatTelegramOpen: false });
       reset();
     },
     onError: (error: AxiosError<NestHttpException>) => {
-      setError('root', { message: error.response?.data?.message });
+      setError("root", { message: error.response?.data?.message });
     },
   });
 
@@ -51,6 +58,18 @@ export const GroupChatTelegramModal = function () {
     } finally {
     }
   };
+
+  const groups = [
+    {
+      name: "1",
+      value: "2",
+    },
+  ];
+
+  const { data,  } = useQuery({
+    queryKey: ["telegram-groups"],
+    queryFn: getTelegramGroups,
+  });
 
   return (
     <Dialog
@@ -68,98 +87,31 @@ export const GroupChatTelegramModal = function () {
           >
             <div className="flex flex-col space-y-1.5 text-center sm:text-left">
               <DialogTitle className="text-lg leading-none font-semibold tracking-tight">
-                Сменить пароль
+                Группы Telegram
               </DialogTitle>
             </div>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div className="space-y-2">
-                <label
-                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  htmlFor="password"
-                >
-                  Старый пароль
-                </label>
-                <input
-                  id="password"
-                  autoComplete="password"
-                  type="password"
-                  required
-                  {...register('oldPassword')}
-                  className={clsx(
-                    'mt-2 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus:text-foreground focus:ring-blue-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-                    errors?.oldPassword?.message &&
-                      'text-red-500 ring-2 ring-red-500',
-                  )}
-                />
-                {errors?.oldPassword?.message && (
-                  <p className="mt-1 text-sm text-red-500">
-                    {errors?.oldPassword?.message}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <label
-                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  htmlFor="newPassword"
-                >
-                  Новый пароль
-                </label>
-                <input
-                  id="newPassword"
-                  autoComplete="new-password"
-                  type="password"
-                  required
-                  {...register('newPassword')}
-                  className={clsx(
-                    'mt-2 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus:text-foreground focus:ring-blue-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-                    errors?.newPassword?.message &&
-                      'text-red-500 ring-2 ring-red-500',
-                  )}
-                />
-                {errors?.newPassword?.message && (
-                  <p className="mt-1 text-sm text-red-500">
-                    {errors?.newPassword?.message}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <label
-                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  htmlFor="confirmPassword"
-                >
-                  Подтвердите новый пароль
-                </label>
-                <input
-                  id="confirmPassword"
-                  autoComplete="new-password"
-                  type="password"
-                  required
-                  {...register('confirmPassword')}
-                  className={clsx(
-                    'mt-2 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus:text-foreground focus:ring-blue-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-                    errors?.confirmPassword?.message &&
-                      'text-red-500 ring-2 ring-red-500',
-                  )}
-                />
-                {errors?.confirmPassword?.message && (
-                  <p className="mt-1 text-sm text-red-500">
-                    {errors?.confirmPassword?.message}
-                  </p>
-                )}
 
-                {errors?.root?.message && (
-                  <p className="mt-1 text-sm text-red-500">
-                    {errors?.root?.message}
-                  </p>
-                )}
-              </div>
-              <div className="flex justify-start">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              {/*  */}
+              {groups.map(({ name, value }) => {
+                return <AddGroupItem control={control} />;
+              })}
+
+              {/*  */}
+              <button
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+                type="button"
+              >
+                + Добавить группу
+              </button>
+              {/*  */}
+              <div className="flex justify-end">
                 <button
                   className="inline-flex h-10 cursor-pointer items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium whitespace-nowrap text-primary-foreground ring-offset-background transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
                   type="submit"
                   disabled={!isDirty || !isValid}
                 >
-                  Сохранить
+                  Сохранить группы
                 </button>
               </div>
             </form>
@@ -192,3 +144,56 @@ export const GroupChatTelegramModal = function () {
     </Dialog>
   );
 };
+
+const AddGroupItem: FC<{
+  control: Control<z.infer<any>>;
+}> = () => {
+  const groupId = useId();
+  // const { field } = useController({
+  //   control,
+  //   name: "apiAnswerType",
+  // });
+
+  return (
+    <div className="space-y-2 border p-3 rounded-lg mb-2">
+      <label
+        className="font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-xs"
+        htmlFor={groupId}
+      >
+        ID группы #1
+      </label>
+
+      <div className="flex gap-2 mt-1">
+        <input
+          id={groupId}
+          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          placeholder="-100123456789"
+          value=""
+          name="telegramGroups.0.value"
+        />
+
+        <button
+          className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2"
+          type="button"
+        >
+          Тест
+        </button>
+
+        <button
+          className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-destructive text-destructive-foreground hover:bg-destructive/90 h-10 px-4 py-2"
+          type="button"
+        >
+          Удалить
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export const CreateJsonDataFormSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, { message: "Имя должно содержать не менее 2 символов." }),
+  content: z.string().trim(),
+});
