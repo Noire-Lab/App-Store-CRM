@@ -58,50 +58,27 @@ export class TelegramService implements OnModuleInit {
       },
       include: {
         subscription: true,
-        telegramGroups: {
-          select: {
-            chatId: true,
-          },
-        },
       },
     });
 
-    console.log(user, 'user');
-    const groups = await this.prisma.telegramGroup.findMany({
-      where: {
-        users: {
-          some: { id: userId }
-        }
-      },
-    })
-    console.log(groups, 'groups');
-
-    if (groups.length > 0) {
+    if (!!user?.telegramGroupIDs?.length) {
       await Promise.all(
-        groups.map(async ({ chatId }) => {
-          this.bot
-            .sendMessage(chatId, message)
-            .catch((err) =>
-              this.logger.error(`Failed to send to ${chatId}:`, err),
-            );
+        user?.telegramGroupIDs.map(async (id) => {
+          const group = await this.prisma.telegramGroup.findUnique({
+            where: {
+              id,
+            },
+          });
+          if (group) {
+            this.bot
+              .sendMessage(group.chatId, message)
+              .catch((err) =>
+                this.logger.error(`Failed to send to ${group.chatId}:`, err),
+              );
+          }
         }),
       );
     }
-
-    // console.log('telegramGroup count', user?.telegramGroup?.length);
-
-    // if (!!user?.telegramGroup?.length) {
-    //   await Promise.all(
-    //     user.telegramGroup.map(async ({ chatId }) => {
-    //       console.log(chatId, 'telegramGroupID');
-    //       this.bot
-    //         .sendMessage(chatId, message)
-    //         .catch((err) =>
-    //           this.logger.error(`Failed to send to ${chatId}:`, err),
-    //         );
-    //     }),
-    //   );
-    // }
     if (user?.telegramChatId) {
       this.bot
         .sendMessage(user.telegramChatId, message)
@@ -369,34 +346,81 @@ export class TelegramService implements OnModuleInit {
       });
     });
     this.bot.on('new_chat_members', async (msg: TelegramBot.Message) => {
+      if (!msg.from?.id) {
+        this.bot.sendMessage(msg.chat.id, TelegramBotText.RECEIVE_USER_ID_FAIL);
+        return;
+      }
       const info = await this.bot.getMe();
       const added = msg.new_chat_members?.some(
         (member) => member.id === info.id,
       );
+      const telegramGroupId = String(msg.chat.id);
 
       if (added) {
-        await this.prisma.telegramGroup.upsert({
+        const group = await this.prisma.telegramGroup.upsert({
           where: {
-            chatId: String(msg.chat.id),
+            chatId: telegramGroupId,
           },
           create: {
-            chatId: String(msg.chat.id),
+            chatId: telegramGroupId,
           },
           update: {
-            chatId: String(msg.chat.id),
+            chatId: telegramGroupId,
           },
         });
+        await this.prisma.user.update({
+          where: {
+            telegramUserId: String(msg.from.id),
+          },
+          data: {
+            telegramGroupIDs: {
+              push: group.id,
+            },
+          },
+        });
+
         this.bot.sendMessage(msg.chat.id, TelegramBotText.GROUP_GREETING);
       }
     });
     this.bot.on('left_chat_member', async (msg: TelegramBot.Message) => {
+      if (!msg.from?.id) {
+        this.bot.sendMessage(msg.chat.id, TelegramBotText.RECEIVE_USER_ID_FAIL);
+        return;
+      }
+    
       const info = await this.bot.getMe();
-
+      const telegramGroupId = String(msg.chat.id);
+      const telegramUserId = String(msg.from.id);
+    
       if (msg.left_chat_member?.id === info.id) {
         try {
-          await this.prisma.telegramGroup.delete({
-            where: { chatId: String(msg.chat.id) },
+          const group = await this.prisma.telegramGroup.delete({
+            where: { chatId: telegramGroupId },
           });
+    
+          const user = await this.prisma.user.findUnique({
+            where: {
+              telegramUserId,
+            },
+            select: {
+              telegramGroupIDs: true,
+            },
+          });
+    
+          if (user?.telegramGroupIDs?.length) {
+            const updatedGroupIDs = user.telegramGroupIDs.filter((id) => id !== group.id);
+    
+            await this.prisma.user.update({
+              where: {
+                telegramUserId,
+              },
+              data: {
+                telegramGroupIDs: {
+                  set: updatedGroupIDs,
+                },
+              },
+            });
+          }
         } catch (error) {
           this.logger.debug(`Error removing group ${msg.chat.id}:`, error);
         }

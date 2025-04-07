@@ -21,13 +21,12 @@ model User {
   session      Session[]
   apps         App[]
 
-  telegramChatId   String?         @unique
-  telegramUserId   String?         @unique
-  telegramUsername String?         @unique
-  telegramLink     String?         @unique
+  telegramChatId   String?        @unique
+  telegramUserId   String?        @unique
+  telegramUsername String?        @unique
+  telegramLink     String?        @unique
   telegramToken    TelegramToken?
-  telegramGroupIDs String[]        @db.ObjectId
-  telegramGroups   TelegramGroup[] @relation(fields: [telegramGroupIDs], references: [id])
+  telegramGroupIDs String[]
 }
 
 model TelegramGroup {
@@ -35,22 +34,8 @@ model TelegramGroup {
   chatId    String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  userIDs String[] @db.ObjectId
-  users   User[]   @relation(fields: [userIDs], references: [id])
+  usersIDs  String[]
 }
-
-// model UserTelegramGroup {
-//   userId    String       @db.ObjectId
-//   user      User         @relation(fields: [userId], references: [id])
-//   groupId   String       @db.ObjectId
-//   group     TelegramGroup @relation(fields: [groupId], references: [id])
-//   createdAt DateTime     @default(now())
-
-//   @@id([userId, groupId])
-//   @@index([userId])
-//   @@index([groupId])
-// }
 
 model TelegramToken {
   id    String @id @default(auto()) @map("_id") @db.ObjectId
