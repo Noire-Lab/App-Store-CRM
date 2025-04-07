@@ -44,20 +44,20 @@ export class AppleAccountService {
   }
 
 
-  // @Cron('*/5 * * * * *')
-  // async test() {
-  //   this.logger.debug('Every 5 sec');
-  //   const t = await this.prisma.appStatusHistory.findFirst({
-  //     include: { app: true },
-  //   });
+  @Cron('*/5 * * * * *')
+  async test() {
+    this.logger.debug('Every 55 sec');
+    const t = await this.prisma.appStatusHistory.findFirst({
+      include: { app: true },
+    });
 
-  //   if (t) {
-  //     this.eventEmitter.emit(
-  //       AppleAppStatus.NEW,
-  //       new AppleAppNewStatusEvent('67edc01ae767414fbb91a765', t),
-  //     );
-  //   }
-  // }
+    if (t) {
+      this.eventEmitter.emit(
+        AppleAppStatus.NEW,
+        new AppleAppNewStatusEvent('67edc01ae767414fbb91a765', t),
+      );
+    }
+  }
 
   // @Cron('0 */10 * * * *')
   // async updateEveryAccountAppsStatus() {

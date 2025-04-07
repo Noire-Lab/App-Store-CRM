@@ -22,6 +22,7 @@ export class RegisterDto
       | 'telegramChatId'
       | 'telegramLink'
       | 'telegramGroupIDs'
+      | 'telegramUserId'
     >
 {
   @IsString()

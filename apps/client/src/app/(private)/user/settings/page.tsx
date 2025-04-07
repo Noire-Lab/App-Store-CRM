@@ -17,7 +17,7 @@ export default function Page() {
     queryFn: getUser,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
-    refetchInterval: 5000
+    refetchInterval: 5000,
   });
 
   useEffect(() => {
@@ -195,31 +195,10 @@ export default function Page() {
                 <div className="grid">
                   <span className="text-lg">Уведомления в несколько групп</span>
                   <span className="text-xs text-muted-foreground">
-                    Делитесь статусами приложений с несколькими группами в
-                    Telegram.
+                    Добавьте бота в группы через раздел “Добавить бота” в
+                    настройках бота.
                   </span>
                 </div>
-                <button
-                  className="ms-auto inline-flex h-9 items-center justify-center rounded-md bg-green-600 px-3 text-sm font-medium whitespace-nowrap text-primary-foreground ring-offset-background transition-colors hover:bg-green-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-                  type="button"
-                  onClick={() => setOpen({ groupChatTelegramOpen: true })}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="lucide lucide-link me-2 size-3.5"
-                  >
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                  </svg>
-                  Подключить
-                </button>
               </div>
             </div>
           </div>

@@ -1,12 +1,14 @@
-import { TelegramBotCommands } from './telegram.types';
+import { TelegramBotCommandsMapToText } from './telegram.types';
 
-export const commandRegex = (command: string, botUsername?: string) => {
+export const commandRegex = (command: string): RegExp => {
   const escapedCommand = command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`^${escapedCommand}(@${botUsername})?$`, 'u');
+  return new RegExp(`^${escapedCommand}$`);
 };
 
-export const mapCommands = (commands: typeof TelegramBotCommands) => {
-  return Object.keys(commands).map(command => {
-    return `${command}: ${commands[command]}`;
-  }).join('\n');
+export const mapCommands = (commands: typeof TelegramBotCommandsMapToText) => {
+  return Object.keys(commands)
+    .map((command) => {
+      return `${command}: ${commands[command]}`;
+    })
+    .join('\n');
 };

@@ -11,7 +11,6 @@ import {
 import { ClickInfoModal } from "@/components/modals/ClickInfoModal";
 import { NewUserModal } from "@/components/modals/NewUserModal";
 import { PushModal } from "@/components/modals/PushModal";
-import { GroupChatTelegramModal } from "@/components/modals/GroupChatTelegramModal";
 
 export default function Layout({ children }: PropsWithChildren) {
   return (
@@ -27,7 +26,6 @@ export default function Layout({ children }: PropsWithChildren) {
       <ClickInfoModal />
       <NewUserModal />
       <PushModal />
-      <GroupChatTelegramModal />
     </div>
   );
 }

@@ -9,7 +9,11 @@ import { AppleAppStatus } from '../apple/apple.types';
 import { AppleAppNewStatusEvent } from '../apple/apple.dto';
 import { getLatestAppStatus, getStatusText } from '@crm/shared';
 import { v4 as uuidv4 } from 'uuid';
-import { TelegramBotCommands, TelegramBotText } from './telegram.types';
+import {
+  TelegramBotCommands,
+  TelegramBotText,
+  TelegramBotCommandsMapToText,
+} from './telegram.types';
 import { commandRegex } from './telegram.helpers';
 
 @Injectable()
@@ -17,7 +21,6 @@ export class TelegramService implements OnModuleInit {
   private readonly logger = new Logger(TelegramService.name);
   private readonly bot: TelegramBot;
   private readonly config: AppConfig;
-  private botInfo: TelegramBot.User;
 
   constructor(
     private readonly configService: ConfigService,
@@ -29,10 +32,8 @@ export class TelegramService implements OnModuleInit {
     });
   }
 
-  async onModuleInit() {
-    this.botInfo = await this.bot.getMe();
+  onModuleInit() {
     this.setup();
-    this.setupCommands();
   }
 
   @OnEvent(AppleAppStatus.NEW)
@@ -57,9 +58,50 @@ export class TelegramService implements OnModuleInit {
       },
       include: {
         subscription: true,
+        telegramGroups: {
+          select: {
+            chatId: true,
+          },
+        },
       },
     });
 
+    console.log(user, 'user');
+    const groups = await this.prisma.telegramGroup.findMany({
+      where: {
+        users: {
+          some: { id: userId }
+        }
+      },
+    })
+    console.log(groups, 'groups');
+
+    if (groups.length > 0) {
+      await Promise.all(
+        groups.map(async ({ chatId }) => {
+          this.bot
+            .sendMessage(chatId, message)
+            .catch((err) =>
+              this.logger.error(`Failed to send to ${chatId}:`, err),
+            );
+        }),
+      );
+    }
+
+    // console.log('telegramGroup count', user?.telegramGroup?.length);
+
+    // if (!!user?.telegramGroup?.length) {
+    //   await Promise.all(
+    //     user.telegramGroup.map(async ({ chatId }) => {
+    //       console.log(chatId, 'telegramGroupID');
+    //       this.bot
+    //         .sendMessage(chatId, message)
+    //         .catch((err) =>
+    //           this.logger.error(`Failed to send to ${chatId}:`, err),
+    //         );
+    //     }),
+    //   );
+    // }
     if (user?.telegramChatId) {
       this.bot
         .sendMessage(user.telegramChatId, message)
@@ -112,6 +154,7 @@ export class TelegramService implements OnModuleInit {
         data: {
           telegramChatId: null,
           telegramUsername: null,
+          telegramUserId: null,
           ...(user.subscription ? { subscription: { delete: true } } : {}),
           ...(user.telegramToken ? { telegramToken: { delete: true } } : {}),
         },
@@ -127,10 +170,10 @@ export class TelegramService implements OnModuleInit {
     }
   }
 
-  private async kickUserFromBot(chatId: string) {
+  private async kickUserFromBot(telegramChatId: string) {
     try {
       // Send goodbye message
-      await this.bot.sendMessage(chatId, TelegramBotText.UNLINK, {
+      await this.bot.sendMessage(telegramChatId, TelegramBotText.UNLINK, {
         reply_markup: {
           remove_keyboard: true,
         },
@@ -138,11 +181,11 @@ export class TelegramService implements OnModuleInit {
 
       // Try to remove the chat (works in private chats)
       try {
-        await this.bot.deleteChatStickerSet(chatId);
-        await this.bot.leaveChat(chatId);
+        await this.bot.deleteChatStickerSet(telegramChatId);
+        await this.bot.leaveChat(telegramChatId);
       } catch (leaveError) {
         this.logger.debug(
-          `Couldn't automatically leave chat ${chatId}`,
+          `Couldn't automatically leave chat ${telegramChatId}`,
           leaveError,
         );
       }
@@ -152,41 +195,30 @@ export class TelegramService implements OnModuleInit {
     }
   }
 
-  private setupCommands() {
-    this.bot.setMyCommands(
-      [
-        { command: 'start', description: 'Запуск бота' },
-        { command: 'subscribe', description: 'Подписка на обновления' },
-        { command: 'unsubscribe', description: 'Отписка от обновлений' },
-        { command: 'apps', description: 'Список приложений' },
-        { command: 'appstore_apps', description: 'Приложения из магазина' },
-        { command: 'subscribe_status', description: 'Статус подписки' },
-      ],
-      {
-        scope: { type: 'all_private_chats' },
-        language_code: 'ru',
-      },
-    );
-  }
-
   private start() {
     this.bot.onText(/\/start(?:\s+(.+))?/, async (msg, match) => {
-      const telegramChatId = String(msg.chat.id);
-      const telegramUserId = String(msg.from?.id);
-      console.log(telegramUserId, 'telegramUserId');
-      const telegramUsername = msg.from?.username || 'неизвестен';
-
       if (msg.chat.type !== 'private') {
         this.bot.sendMessage(
-          telegramChatId,
+          msg.chat.id,
           'Команда /start доступна только в личных сообщениях с ботом.',
         );
         return;
       }
+      if (!msg.from?.id) {
+        this.bot.sendMessage(
+          msg.chat.id,
+          'Не удалось получить ID пользователя.',
+        );
+        return;
+      }
+
+      const telegramChatId = String(msg.chat.id);
+      const telegramUserId = String(msg.from?.id);
+      const telegramUsername = msg.from?.username || 'неизвестен';
 
       // 1. Сначала проверяем, есть ли уже пользователь с таким telegramChatId
       const user = await this.prisma.user.findUnique({
-        where: { telegramChatId },
+        where: { telegramChatId, telegramUserId },
         include: {
           subscription: true,
         },
@@ -198,14 +230,14 @@ export class TelegramService implements OnModuleInit {
           reply_markup: {
             keyboard: [
               [
-                { text: TelegramBotCommands['/subscribe'] },
-                { text: TelegramBotCommands['/unsubscribe'] },
+                { text: TelegramBotCommands.subscribe },
+                { text: TelegramBotCommands.unsubscribe },
               ],
               [
-                { text: TelegramBotCommands['/apps'] },
-                { text: TelegramBotCommands['/appstore_apps'] },
+                { text: TelegramBotCommands.apps },
+                { text: TelegramBotCommands.appstore_apps },
               ],
-              [{ text: TelegramBotCommands['/subscribe_status'] }],
+              [{ text: TelegramBotCommands.subscribe_status }],
             ],
             resize_keyboard: true,
           },
@@ -250,6 +282,7 @@ export class TelegramService implements OnModuleInit {
           where: { id: telegramToken.userId },
           data: {
             telegramChatId,
+            telegramUserId,
             telegramUsername,
             subscription: {
               connectOrCreate: {
@@ -273,14 +306,14 @@ export class TelegramService implements OnModuleInit {
           reply_markup: {
             keyboard: [
               [
-                { text: TelegramBotCommands['/subscribe'] },
-                { text: TelegramBotCommands['/unsubscribe'] },
+                { text: TelegramBotCommands.subscribe },
+                { text: TelegramBotCommands.unsubscribe },
               ],
               [
-                { text: TelegramBotCommands['/apps'] },
-                { text: TelegramBotCommands['/appstore_apps'] },
+                { text: TelegramBotCommands.apps },
+                { text: TelegramBotCommands.appstore_apps },
               ],
-              [{ text: TelegramBotCommands['/subscribe_status'] }],
+              [{ text: TelegramBotCommands.subscribe_status }],
             ],
             resize_keyboard: true,
           },
@@ -294,10 +327,9 @@ export class TelegramService implements OnModuleInit {
 
   private async setup() {
     this.start();
-
     this.bot.on('inline_query', async (query: TelegramBot.InlineQuery) => {
       const searchQuery = query.query.toLowerCase();
-      const commands = Object.entries(TelegramBotCommands);
+      const commands = Object.entries(TelegramBotCommandsMapToText);
       const filteredCommands = commands.filter(
         ([command, desc]) =>
           command.toLowerCase().includes(searchQuery) ||
@@ -336,13 +368,93 @@ export class TelegramService implements OnModuleInit {
         is_personal: false,
       });
     });
+    this.bot.on('new_chat_members', async (msg: TelegramBot.Message) => {
+      const info = await this.bot.getMe();
+      const added = msg.new_chat_members?.some(
+        (member) => member.id === info.id,
+      );
+
+      if (added) {
+        await this.prisma.telegramGroup.upsert({
+          where: {
+            chatId: String(msg.chat.id),
+          },
+          create: {
+            chatId: String(msg.chat.id),
+          },
+          update: {
+            chatId: String(msg.chat.id),
+          },
+        });
+        this.bot.sendMessage(msg.chat.id, TelegramBotText.GROUP_GREETING);
+      }
+    });
+    this.bot.on('left_chat_member', async (msg: TelegramBot.Message) => {
+      const info = await this.bot.getMe();
+
+      if (msg.left_chat_member?.id === info.id) {
+        try {
+          await this.prisma.telegramGroup.delete({
+            where: { chatId: String(msg.chat.id) },
+          });
+        } catch (error) {
+          this.logger.debug(`Error removing group ${msg.chat.id}:`, error);
+        }
+      }
+    });
+    this.bot.on('migrate_to_chat_id', async (msg: TelegramBot.Message) => {
+      const oldChatId = String(msg.chat.id);
+      const newChatId = String(msg.migrate_to_chat_id);
+
+      try {
+        await this.prisma.telegramGroup.updateMany({
+          where: { chatId: oldChatId },
+          data: { chatId: newChatId },
+        });
+      } catch (error) {
+        this.logger.error('Error handling group migration:', error);
+      }
+    });
+    // Handle group chat title updates
+    // this.bot.on('chat_title', async (msg: TelegramBot.Message) => {
+    //   if (msg.chat?.title) {
+    //     try {
+    //       await this.prisma.telegramGroup.update({
+    //         where: { chatId: String(msg.chat.id) },
+    //         data: { title: msg.chat.title },
+    //       });
+    //     } catch (error) {
+    //       this.logger.debug(
+    //         `Error updating group title for ${msg.chat.id}:`,
+    //         error,
+    //       );
+    //     }
+    //   }
+    // });
     this.bot.onText(
-      commandRegex(TelegramBotCommands['/subscribe']),
+      commandRegex(TelegramBotCommands.subscribe),
       async (msg) => {
+        if (!msg.from?.id) {
+          this.bot.sendMessage(
+            msg.chat.id,
+            TelegramBotText.RECEIVE_USER_ID_FAIL,
+          );
+          return;
+        }
+
         const telegramChatId = String(msg.chat.id);
+        const telegramUserId = String(msg.from?.id);
+        const user = await this.prisma.user.findUnique({
+          where: { telegramUserId },
+        });
+
+        if (!user?.telegramUserId) {
+          this.bot.sendMessage(msg.chat.id, TelegramBotText.NOLINK);
+          return;
+        }
 
         await this.prisma.user.update({
-          where: { telegramChatId },
+          where: { telegramUserId },
           data: {
             subscription: {
               update: {
@@ -359,12 +471,29 @@ export class TelegramService implements OnModuleInit {
       },
     );
     this.bot.onText(
-      commandRegex(TelegramBotCommands['/unsubscribe']),
+      commandRegex(TelegramBotCommands.unsubscribe),
       async (msg) => {
+        if (!msg.from?.id) {
+          this.bot.sendMessage(
+            msg.chat.id,
+            TelegramBotText.RECEIVE_USER_ID_FAIL,
+          );
+          return;
+        }
+
         const telegramChatId = String(msg.chat.id);
+        const telegramUserId = String(msg.from?.id);
+        const user = await this.prisma.user.findUnique({
+          where: { telegramUserId },
+        });
+
+        if (!user?.telegramUserId) {
+          this.bot.sendMessage(msg.chat.id, TelegramBotText.NOLINK);
+          return;
+        }
 
         await this.prisma.user.update({
-          where: { telegramChatId },
+          where: { telegramUserId },
           data: {
             subscription: {
               update: {
@@ -381,17 +510,32 @@ export class TelegramService implements OnModuleInit {
       },
     );
     this.bot.onText(
-      commandRegex(TelegramBotCommands['/subscribe_status']),
+      commandRegex(TelegramBotCommands.subscribe_status),
       async (msg) => {
+        if (!msg.from?.id) {
+          this.bot.sendMessage(
+            msg.chat.id,
+            TelegramBotText.RECEIVE_USER_ID_FAIL,
+          );
+          return;
+        }
+
         const telegramChatId = String(msg.chat.id);
+        const telegramUserId = String(msg.from?.id);
         const user = await this.prisma.user.findUnique({
           where: {
-            telegramChatId,
+            telegramUserId,
           },
           include: {
             subscription: true,
           },
         });
+
+        if (!user?.telegramUserId) {
+          this.bot.sendMessage(msg.chat.id, TelegramBotText.NOLINK);
+          return;
+        }
+
         const subscribed = user?.subscription?.subscribed;
 
         this.bot.sendMessage(
@@ -403,13 +547,33 @@ export class TelegramService implements OnModuleInit {
       },
     );
     this.bot.onText(
-      commandRegex(TelegramBotCommands['/appstore_apps']),
+      commandRegex(TelegramBotCommands.appstore_apps),
       async (msg) => {
+        if (!msg.from?.id) {
+          this.bot.sendMessage(
+            msg.chat.id,
+            TelegramBotText.RECEIVE_USER_ID_FAIL,
+          );
+          return;
+        }
+
         const telegramChatId = String(msg.chat.id);
+        const telegramUserId = String(msg.from?.id);
+        const user = await this.prisma.user.findUnique({
+          where: {
+            telegramUserId,
+          },
+        });
+
+        if (!user?.telegramUserId) {
+          this.bot.sendMessage(msg.chat.id, TelegramBotText.NOLINK);
+          return;
+        }
+
         const apps = await this.prisma.app.findMany({
           where: {
             user: {
-              telegramChatId,
+              telegramUserId,
             },
           },
           include: {
@@ -418,10 +582,7 @@ export class TelegramService implements OnModuleInit {
         });
 
         if (!apps.length) {
-          this.bot.sendMessage(
-            telegramChatId,
-            '🚫 К вашему аккаунту не привязано ни одного приложения.',
-          );
+          this.bot.sendMessage(telegramChatId, TelegramBotText.NO_APPS_FOUND);
           return;
         }
 
@@ -439,13 +600,33 @@ export class TelegramService implements OnModuleInit {
         );
       },
     );
-    this.bot.onText(commandRegex(TelegramBotCommands['/apps']), async (msg) => {
+    this.bot.onText(commandRegex(TelegramBotCommands.apps), async (msg) => {
+      if (!msg.from?.id) {
+        this.bot.sendMessage(
+          msg.chat.id,
+          'Не удалось получить ID пользователя.',
+        );
+        return;
+      }
+
       const telegramChatId = String(msg.chat.id);
+      const telegramUserId = String(msg.from?.id);
+      const user = await this.prisma.user.findUnique({
+        where: {
+          telegramUserId,
+        },
+      });
+
+      if (!user?.telegramUserId) {
+        this.bot.sendMessage(msg.chat.id, TelegramBotText.NOLINK);
+        return;
+      }
+
       const apps = await this.prisma.app.findMany({
         where: {
           linkedToCrm: true,
           user: {
-            telegramChatId,
+            telegramUserId,
           },
         },
         include: {
@@ -454,10 +635,7 @@ export class TelegramService implements OnModuleInit {
       });
 
       if (!apps.length) {
-        this.bot.sendMessage(
-          telegramChatId,
-          '🚫 К вашему аккаунту не привязано ни одного приложения.',
-        );
+        this.bot.sendMessage(telegramChatId, TelegramBotText.NO_APPS_FOUND);
         return;
       }
 
@@ -474,34 +652,24 @@ export class TelegramService implements OnModuleInit {
         `📄 Статусы приложений:\n\n${message}`,
       );
     });
-    this.bot.on('new_chat_members', async (msg: TelegramBot.Message) => {
-      const botInfo = await this.bot.getMe();
-      const botWasAdded = msg.new_chat_members?.some(
-        (member) => member.id === botInfo.id,
-      );
-
-      if (botWasAdded) {
-        this.prisma.telegramGroup.create({
-          data: {
-            chatId: String(msg.chat.id),
-          },
-        });
-        this.bot.sendMessage(msg.chat.id, TelegramBotText.GROUP_GREETING);
+    this.bot.onText(commandRegex(TelegramBotCommands.help), async (msg) => {
+      if (!msg.from?.id) {
+        this.bot.sendMessage(msg.chat.id, TelegramBotText.RECEIVE_USER_ID_FAIL);
+        return;
       }
-    });
-  }
 
-  private async handleCommandInGroupChat() {
-    this.bot.on('message', async (msg: TelegramBot.Message) => {
-      const isGroupChatMessage =
-        msg.chat.type === 'private' &&
-        msg.text &&
-        msg.from?.id 
-        // && msg.text.includes(`@${this.botInfo.username}`);
+      const telegramUserId = String(msg.from?.id);
+      const user = await this.prisma.user.findUnique({
+        where: {
+          telegramUserId,
+        },
+      });
 
-      if (isGroupChatMessage) {
-        console.log(msg.text, 'this is command to the bot');
+      if (!user?.telegramUserId) {
+        this.bot.sendMessage(msg.chat.id, TelegramBotText.NOLINK);
+        return;
       }
+      this.bot.sendMessage(msg.chat.id, TelegramBotText.COMMANDS_HINT);
     });
   }
 }
