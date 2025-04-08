@@ -1,5 +1,3 @@
-import { AppConfig } from '@/common/config/app.config';
-import { ConfigNames } from '@/common/types/config';
 import { AppStoreTokenDto } from '@/common/types/dto';
 import { generateAppleToken } from '@/common/utils/hash';
 import { CounterNames, getLatestAppStatus } from '@crm/shared';
@@ -9,14 +7,10 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Cron } from '@nestjs/schedule';
 import axios from 'axios';
-import {
-  AppleAccountStatus,
-  AppStatus,
-  Prisma,
-} from 'prisma-package';
-import { AppsService } from '../apps/apps.service';
+import { AppleAccountStatus, AppStatus, Prisma } from 'prisma-package';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppStoreService } from './apple.appstore.service';
 import {
@@ -24,101 +18,90 @@ import {
   CreateAppleAccountDto,
   FindManyAppleAccountQuery,
 } from './apple.dto';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Cron } from '@nestjs/schedule';
 import { AppleAppStatus } from './apple.types';
 
 @Injectable()
 export class AppleAccountService {
-  private readonly config: AppConfig;
   private readonly logger = new Logger(AppleAccountService.name);
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly configService: ConfigService,
     private readonly appStoreService: AppStoreService,
     private readonly eventEmitter: EventEmitter2,
-  ) {
-    const config = this.configService.getOrThrow<AppConfig>(ConfigNames.APP);
-    this.config = config;
-  }
+  ) {}
 
-
-  @Cron('*/5 * * * * *')
-  async test() {
-    this.logger.debug('Every 55 sec');
-    const t = await this.prisma.appStatusHistory.findFirst({
-      include: { app: true },
+  @Cron('0 */10 * * * *')
+  async updateEveryAccountAppsStatus() {
+    const appleAccounts = await this.prisma.appleAccount.findMany({
+      where: {
+        valid: true,
+      },
+      include: {
+        app: true,
+      },
     });
 
-    if (t) {
-      this.eventEmitter.emit(
-        AppleAppStatus.NEW,
-        new AppleAppNewStatusEvent('67edc01ae767414fbb91a765', t),
-      );
-    }
+    await Promise.all(
+      appleAccounts.map(async (appleAccount) => {
+        if (
+          !!appleAccount.privateKey &&
+          !!appleAccount.keyId &&
+          !!appleAccount.issuerId
+        ) {
+          const appStoreApps =
+            await this.appStoreService.findAllAppsWithStatusAndUpsert(
+              appleAccount.userId,
+              appleAccount.id,
+              appleAccount as AppStoreTokenDto,
+            );
+
+          const updatedAppleAccount = await this.prisma.appleAccount.update({
+            where: { id: appleAccount.id },
+            data: { appsCount: appStoreApps.count },
+            include: { app: true },
+          });
+
+          await Promise.all(
+            updatedAppleAccount.app.map(async (app) => {
+              const prevApp = appleAccount.app.find(({ id }) => {
+                return id === app.id;
+              });
+              
+              if (prevApp?.latestAppStatusHistoryId) {
+                const statuses = await this.prisma.appStatusHistory.findMany({
+                  where: { appId: app.id },
+                  include: {
+                    app: { include: { appleAccount: true } },
+                  },
+                });
+
+                const latestStatus = getLatestAppStatus<
+                  Prisma.AppStatusHistoryGetPayload<{
+                    include: {
+                      app: true;
+                    };
+                  }>
+                >(statuses);
+
+                if (
+                  latestStatus?.id &&
+                  latestStatus?.id !== prevApp.latestAppStatusHistoryId
+                ) {
+                  this.eventEmitter.emit(
+                    AppleAppStatus.NEW,
+                    new AppleAppNewStatusEvent(
+                      appleAccount.userId,
+                      latestStatus,
+                    ),
+                  );
+                }
+              }
+            }),
+          );
+        }
+      }),
+    );
   }
-
-  // @Cron('0 */10 * * * *')
-  // async updateEveryAccountAppsStatus() {
-  //   const appleAccounts = await this.prisma.appleAccount.findMany({
-  //     where: {
-  //       valid: true,
-  //     },
-  //   });
-
-  //   await Promise.all(
-  //     appleAccounts.map(async (appleAccount) => {
-  //       if (
-  //         !!appleAccount.privateKey &&
-  //         !!appleAccount.keyId &&
-  //         !!appleAccount.issuerId
-  //       ) {
-  //         const appStoreApps =
-  //           await this.appStoreService.findAllAppsWithStatusAndUpsert(
-  //             appleAccount.userId,
-  //             appleAccount.id,
-  //             appleAccount as AppStoreTokenDto,
-  //           );
-
-  //         const updatedAppleAccount = await this.prisma.appleAccount.update({
-  //           where: { id: appleAccount.id },
-  //           data: { appsCount: appStoreApps.count },
-  //           include: { app: true },
-  //         });
-
-  //         await Promise.all(
-  //           updatedAppleAccount.app.map(async (app) => {
-  //             const statuses = await this.prisma.appStatusHistory.findMany({
-  //               where: { appId: app.id },
-  //               include: {
-  //                 app: { include: { appleAccount: true } },
-  //               },
-  //             });
-
-  //             const latestStatus = getLatestAppStatus<
-  //               Prisma.AppStatusHistoryGetPayload<{
-  //                 include: {
-  //                   app: true;
-  //                 };
-  //               }>
-  //             >(statuses);
-
-  //             if (
-  //               latestStatus?.id &&
-  //               latestStatus?.id !== app.latestAppStatusHistoryId
-  //             ) {
-  //               this.eventEmitter.emit(
-  //                 AppleAppStatus.NEW,
-  //                 new AppleAppNewStatusEvent(appleAccount.userId, latestStatus),
-  //               );
-  //             }
-  //           }),
-  //         );
-  //       }
-  //     }),
-  //   );
-  // }
 
   async upsert(userId: string, dto: CreateAppleAccountDto, id?: string) {
     const loginWithApple = dto.issuerId && dto.keyId && dto.privateKey;
