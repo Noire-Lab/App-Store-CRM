@@ -22,6 +22,7 @@ TUbvh+e8vEOiA1SHRZ5cDfel1nmgCgYIKoZIzj0DAQehRANCAARNfP0eWN1YS78k
 GlB4QLvQlKVMW7dSKdFEdI1oYx5HAk/BNGXL1OYdfROmHGn3ZN9w7R4I2C2619/x
 ygVo3+CV
 -----END PRIVATE KEY-----`,
+  teamId: 'F844P84HCP',
 };
 @Controller('appstore')
 export class AppStoreController {
@@ -48,10 +49,7 @@ export class AppStoreController {
     @Body() body: AppStoreTokenDto,
   ) {
     try {
-      const data = await this.appstoreService.findByBundleId(
-        id,
-        body,
-      );
+      const data = await this.appstoreService.findByBundleId(id, body);
 
       res.status(HttpStatus.OK).json(new AppResponse(true, data));
     } catch (error) {
@@ -73,6 +71,25 @@ export class AppStoreController {
         .json(new AppResponse(false, undefined, error.message));
     }
   }
+  // FINISH
+  
+  // @Public()
+  // @Get('installs')
+  // async findInstallsByApp(
+  //   @Res() res: Response,
+  //   @Body() body: AppStoreTokenDto,
+  // ) {
+  //   try {
+  //     // const data = await this.appstoreService.setAppMetaData(a);
+
+  //     // res.status(HttpStatus.OK).json(data);
+  //   } catch (error) {
+  //     console.log(error, 'error')
+  //     res
+  //       .status(HttpStatus.INTERNAL_SERVER_ERROR)
+  //       .json(new AppResponse(false, undefined, error.message));
+  //   }
+  // }
 
   // @Post('push')
   // async push(

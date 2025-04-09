@@ -35,7 +35,7 @@ export const AccountsApps = () => {
               <div className="max-3xl:hidden flex-1">
                 <div className="sticky top-0 z-50 bg-muted p-3 text-center font-medium">
                   Приложения в CRM
-                </div>
+                </div> 
                 <div className="space-y-3 p-3 pl-0">
                   {zeroLength &&
                     data?.result?.map((app) => {

@@ -41,21 +41,83 @@ export class AnalyticsService {
       deviceType,
       os,
       provider,
+      startDate,
+      endDate,
+      timeRange,
     } = query;
 
     const where: Prisma.ClickAnalyticWhereInput = {};
+    
+    // Basic filters
     if (ip) where.ip = { contains: ip, mode: 'insensitive' };
     if (provider) where.provider = { contains: provider, mode: 'insensitive' };
     if (appleModerator !== undefined) where.appleModerator = appleModerator;
     if (bot !== undefined) where.bot = bot;
     if (browser) where.browser = { contains: browser, mode: 'insensitive' };
     if (country) where.iso2 = { contains: country, mode: 'insensitive' };
-    if (deviceModel)
-      where.deviceModel = { contains: deviceModel, mode: 'insensitive' };
-    if (deviceType)
-      where.deviceType = { contains: deviceType, mode: 'insensitive' };
+    if (deviceModel) where.deviceModel = { contains: deviceModel, mode: 'insensitive' };
+    if (deviceType) where.deviceType = { contains: deviceType, mode: 'insensitive' };
     if (os) where.os = { contains: os, mode: 'insensitive' };
     if (clickId) where.clickId = { equals: +clickId };
+
+    // Date filters
+    if (startDate || endDate || timeRange) {
+      where.createdAt = {};
+      
+      if (startDate) where.createdAt.gte = new Date(startDate);
+      if (endDate) where.createdAt.lte = new Date(endDate);
+      
+      if (timeRange && !startDate && !endDate) {
+        const now = new Date();
+        switch (timeRange) {
+          case 'today':
+            where.createdAt.gte = new Date(now.setHours(0, 0, 0, 0));
+            break;
+          case 'yesterday':
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            where.createdAt.gte = new Date(yesterday.setHours(0, 0, 0, 0));
+            where.createdAt.lte = new Date(yesterday.setHours(23, 59, 59, 999));
+            break;
+          case 'last7days':
+            const last7days = new Date();
+            last7days.setDate(last7days.getDate() - 7);
+            where.createdAt.gte = last7days;
+            break;
+          case 'last30days':
+            const last30days = new Date();
+            last30days.setDate(last30days.getDate() - 30);
+            where.createdAt.gte = last30days;
+            break;
+          case 'thisMonth':
+            const thisMonthStart = new Date();
+            thisMonthStart.setDate(1);
+            thisMonthStart.setHours(0, 0, 0, 0);
+            where.createdAt.gte = thisMonthStart;
+            break;
+          case 'lastMonth':
+            const lastMonthStart = new Date();
+            lastMonthStart.setMonth(lastMonthStart.getMonth() - 1);
+            lastMonthStart.setDate(1);
+            lastMonthStart.setHours(0, 0, 0, 0);
+            
+            const lastMonthEnd = new Date();
+            lastMonthEnd.setMonth(lastMonthEnd.getMonth() - 1);
+            lastMonthEnd.setDate(
+              new Date(
+                lastMonthEnd.getFullYear(),
+                lastMonthEnd.getMonth() + 1,
+                0
+              ).getDate()
+            );
+            lastMonthEnd.setHours(23, 59, 59, 999);
+            
+            where.createdAt.gte = lastMonthStart;
+            where.createdAt.lte = lastMonthEnd;
+            break;
+        }
+      }
+    }
 
     return this.prisma.clickAnalytic.findMany({
       skip,

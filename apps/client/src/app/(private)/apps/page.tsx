@@ -375,7 +375,7 @@ export default function Page() {
                                     color
                                   )}
                                 >
-                                  {getAppIconsByStatus(status)?.small}
+                                  {getAppIconsByStatus(status)}
                                 </div>
                               </button>
                             </span>

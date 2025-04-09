@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 @layer utilities {
@@ -6,8 +6,8 @@
     display: none;
   }
   .no-scrollbar {
-    -ms-overflow-style: none; 
-    scrollbar-width: none; 
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
@@ -48,6 +48,9 @@
   --color-sidebar-accent-foreground: hsl(0 0% 98%);
   --color-sidebar-border: hsl(220 13% 91%);
   --color-sidebar-ring: hsl(217.2 91.2% 59.8%);
+  
+  --color-bg-green: rgb(46, 184, 138);
+  --color-bg-blue: rgb(38, 98, 217);
 }
 
 @layer base {
@@ -147,7 +150,6 @@ body {
   --tw-ring-offset-color: hsl(var(--background));
 }
 
-
 /* For Chrome, Safari, Edge, and Opera */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
@@ -160,6 +162,7 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-a,button {
+a,
+button {
   cursor: pointer;
 }

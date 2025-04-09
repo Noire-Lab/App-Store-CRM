@@ -125,45 +125,57 @@ export class AnalyticsQueryDto
 
   @IsOptional()
   @IsString()
-  provider?: string | undefined;
+  provider?: string;
 
   @IsOptional()
   @IsBoolean()
-  appleModerator?: boolean | undefined;
+  appleModerator?: boolean;
 
   @IsOptional()
   @IsBoolean()
-  bot?: boolean | undefined;
+  bot?: boolean;
 
   @IsOptional()
   @IsString()
-  browser?: string | undefined;
+  browser?: string;
 
   @IsOptional()
   @IsString()
-  clickId?: string | undefined;
+  clickId?: string;
 
   @IsOptional()
   @IsString()
-  country?: string | undefined;
+  country?: string;
 
   @IsOptional()
   @IsString()
-  ip?: string | undefined;
+  ip?: string;
 
   @IsOptional()
   @IsString()
-  deviceModel?: string | undefined;
+  deviceModel?: string;
 
   @IsOptional()
   @IsString()
-  deviceType?: string | undefined;
+  deviceType?: string;
   
   @IsOptional()
   @IsString()
-  os?: string | undefined;
-}
+  os?: string;
 
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  endDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsEnum(['today', 'yesterday', 'last7days', 'last30days', 'thisMonth', 'lastMonth'])
+  timeRange?: 'today' | 'yesterday' | 'last7days' | 'last30days' | 'thisMonth' | 'lastMonth';
+}
 
 export class GetAppsQuery {
   @IsOptional()

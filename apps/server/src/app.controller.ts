@@ -5,12 +5,14 @@ import { AppStatus } from 'prisma-package';
 import { Public } from '@/common/decorators/public.decorator';
 import { AppService } from './app.service';
 import { AppsService } from './modules/apps/apps.service';
+import { AnalyticsService } from './modules/apps/analytics.service';
 
 @Controller()
 export class AppController {
   constructor(
     private readonly appService: AppService,
     private readonly appsService: AppsService,
+    private readonly analyticsService: AnalyticsService,
   ) {}
 
   @Get('counter')
@@ -44,18 +46,18 @@ export class AppController {
     await this.appsService.getData(req, res, app_key);
   }
 
-  // @Public()
-  // @Get('click')
-  // async click(
-  //   @Res() res: Response,
-  //   @Req() req: Request,
-  //   @Query('app_key') app_key?: string,
-  //   @Query('click_from') click_from?: string,
-  // ) {
-  //   if (!app_key) {
-  //     return res.status(HttpStatus.FORBIDDEN).json(new AppResponse(false));
-  //   }
+  @Public()
+  @Get('click')
+  async click(
+    @Res() res: Response,
+    @Req() req: Request,
+    @Query('app_key') app_key?: string,
+    @Query('click_from') click_from?: string,
+  ) {
+    if (!app_key) {
+      return res.status(HttpStatus.FORBIDDEN).json(new AppResponse(false));
+    }
 
-  //   await this.analyticsService.click(req, res, app_key, click_from);
-  // }
+    await this.analyticsService.click(req, res, app_key, click_from);
+  }
 }

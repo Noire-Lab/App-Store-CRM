@@ -3,7 +3,7 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import axios from 'axios';
+import axios, { AxiosRequestConfig, AxiosStatic } from 'axios';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { generateAppleToken } from '@/common/utils/hash';
 import { AppStoreTokenDto } from '@/common/types/dto';
@@ -14,53 +14,105 @@ import { getLatestAppStatus } from '@crm/shared';
 @Injectable()
 export class AppStoreService {
   private readonly logger = new Logger(AppStoreService.name);
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly eventEmitter: EventEmitter2,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async request(url: string, token: string) {
+  async request(token: string, config: AxiosRequestConfig) {
     try {
-      const response = await axios.get(url, {
+      const response = await axios.request({
         headers: {
           Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          ...config.headers,
         },
+        ...config,
       });
 
       return response.data;
     } catch (error) {
-      throw new Error(error);
+      this.logger.error(
+        'Request failed',
+        error.response?.data || error.message,
+      );
+      throw new Error(error.response?.data?.detail || error.message);
     }
+  }
+
+  async findInstallsByApp(dto: AppStoreTokenDto) {
+    const token = generateAppleToken(dto);
+    const url =
+      'https://api.appstoreconnect.apple.com/v1/salesReports?filter[reportType]=INSTALLS&filter[frequency]=YEARLY&filter[reportSubType]=SUMMARY_TERRITORY';
+    return this.request(token, { url });
+  }
+
+  async getAppInfosIDsByAppId(
+    id: string,
+    dto: AppStoreTokenDto,
+  ): Promise<string[]> {
+    const token = generateAppleToken(dto);
+    const url = `https://api.appstoreconnect.apple.com/v1/apps/${id}/appInfos`;
+    
+    try {
+      const response = await this.request(token, { url });
+      if (!response.data || !Array.isArray(response.data)) {
+        this.logger.warn(`No appInfos data found for appId=${id}`);
+        return [];
+      }
+      return response.data.map((appInfo) => appInfo.id);
+    } catch (error) {
+      this.logger.error(`Failed to get appInfos for appId=${id}`, error);
+      throw new Error(`Failed to fetch appInfos: ${error.message}`);
+    }
+  }
+
+  async setAppMetaData(
+    id: string,
+    dto: AppStoreTokenDto,
+    attributes: {
+      privacyPolicyUrl: string;
+      supportUrl: string;
+    },
+  ) {
+    const token = generateAppleToken(dto);
+    const appInfosIDs = await this.getAppInfosIDsByAppId(id, dto);
+    console.log(appInfosIDs, 'result of appInfosIDs');
+
+    await Promise.all(
+      appInfosIDs.map(async (id) => {
+        const url = `https://api.appstoreconnect.apple.com/v1/appInfos/${id}`;
+
+        const result = await this.request(token, {
+          url,
+          method: 'PATCH',
+          data: {
+            data: {
+              id,
+              type: 'appInfos',
+              attributes,
+            },
+          },
+        });
+      }),
+    );
   }
 
   async findAllApps(dto: AppStoreTokenDto): Promise<unknown[]> {
     const token = generateAppleToken(dto);
     const url =
       'https://api.appstoreconnect.apple.com/v1/apps?include=builds,appStoreVersions';
-    return this.request(url, token);
+    return this.request(token, { url });
   }
 
   async findByBundleId(bundleId: string, dto: AppStoreTokenDto) {
     const token = generateAppleToken(dto);
     const url = `https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=${bundleId}&include=appStoreVersions`;
-    return this.request(url, token);
+    return this.request(token, { url });
   }
 
   async getCertificates(dto: AppStoreTokenDto) {
     const token = generateAppleToken(dto);
     const url = 'https://api.appstoreconnect.apple.com/v1/certificates';
 
-    try {
-      const response = await axios.get(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      return response.data;
-    } catch (error) {
-      throw new Error(error);
-    }
+    return this.request(token, { url });
   }
 
   async findAllAppsWithStatusAndUpsert(
@@ -71,7 +123,7 @@ export class AppStoreService {
     const token = generateAppleToken(dto);
     const url =
       'https://api.appstoreconnect.apple.com/v1/apps?include=builds,appStoreVersions';
-    const apps = await this.request(url, token);
+    const apps = await this.request(token, { url });
 
     if (!apps) {
       throw new InternalServerErrorException('Fetch Account apps Error!');
@@ -178,19 +230,3 @@ export class AppStoreService {
     };
   }
 }
-
-//   return [];
-//   // 'https://api.appstoreconnect.apple.com/v1/apps?include=appStoreVersions';
-//   // 'https://api.appstoreconnect.apple.com/v1/appStoreVersions/f5999052-f128-488d-8001-a7da77cd705c/build';
-//   // 'https://api.appstoreconnect.apple.com/v1/apps?include=appStoreVersions';
-//   // 'https://api.appstoreconnect.apple.com/v1/builds';
-//   // 'https://api.appstoreconnect.apple.com/v1/builds/17b3033a-5dd2-46d3-ab9f-51374914ce4a/appStoreVersion';
-//   //  https://api.appstoreconnect.apple.com/v1/appStoreVersions/f5999052-f128-488d-8001-a7da77cd705c/build
-// }
-// 'https://api.appstoreconnect.apple.com/v1/apps?fields[builds]=iconAssetToken';
-
-// 'https://api.appstoreconnect.apple.com/v1/appStoreVersions/f5999052-f128-488d-8001-a7da77cd705c/build';
-// 'https://api.appstoreconnect.apple.com/v1/apps?include=appStoreVersions';
-// 'https://api.appstoreconnect.apple.com/v1/builds';
-// 'https://api.appstoreconnect.apple.com/v1/builds/17b3033a-5dd2-46d3-ab9f-51374914ce4a/appStoreVersion';
-// https://api.appstoreconnect.apple.com/v1/appStoreVersions/f5999052-f128-488d-8001-a7da77cd705c/build

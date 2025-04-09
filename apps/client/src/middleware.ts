@@ -56,7 +56,6 @@ export default async function middleware(req: NextRequest) {
         apiRoutes.refresh,
         requestConfig
       );
-      console.log("WIFIFIFI");
       if (status >= 400) {
         parsedCookies.delete(refreshCookieName);
         return NextResponse.redirect(new URL(loginRoute, req.url));

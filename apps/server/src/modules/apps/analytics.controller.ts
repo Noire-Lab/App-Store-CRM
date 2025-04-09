@@ -21,7 +21,6 @@ export class AnalyticsController {
   @Get()
   @UsePipes(new ValidationPipe({ transform: true }))
   async get(
-    @Req() req: GuardedRequest,
     @Res() res: Response,
     @Query() query: AnalyticsQueryDto,
   ) {

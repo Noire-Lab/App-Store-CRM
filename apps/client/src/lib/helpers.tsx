@@ -1,4 +1,5 @@
 import { AppStatus } from "prisma-package";
+import { SVGProps } from "react";
 
 type StatusColors = {
   color: string;
@@ -137,73 +138,73 @@ export function isAppSuccess(status: AppStatus): boolean {
   return success.includes(status);
 }
 
-export function getAppIconsByStatus(status: AppStatus) {
+export function getAppIconsByStatus(
+  status: AppStatus,
+  props?: SVGProps<SVGSVGElement>
+) {
   const success = isAppSuccess(status);
   const failed = isAppFailed(status);
   const pending = isAppPending(status);
 
   if (failed) {
-    return {
-      small: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="lucide lucide-circle-x size-4"
-        >
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="m15 9-6 6"></path>
-          <path d="m9 9 6 6"></path>
-        </svg>
-      ),
-    };
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="lucide lucide-circle-x size-4"
+        {...props}
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="m15 9-6 6"></path>
+        <path d="m9 9 6 6"></path>
+      </svg>
+    );
   }
 
   if (success) {
-    return {
-      small: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="lucide lucide-check size-4"
-        >
-          <path d="M20 6 9 17l-5-5"></path>
-        </svg>
-      ),
-    };
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="lucide lucide-check size-4"
+        {...props}
+      >
+        <path d="M20 6 9 17l-5-5"></path>
+      </svg>
+    );
   }
 
   if (pending) {
-    return {
-      small: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="lucide lucide-loader-circle animate-spin size-4"
-        >
-          <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-        </svg>
-      ),
-    };
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="lucide lucide-loader-circle animate-spin size-4"
+        {...props}
+      >
+        <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+      </svg>
+    );
   }
 }

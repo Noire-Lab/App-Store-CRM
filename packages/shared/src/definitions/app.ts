@@ -92,8 +92,8 @@ export const UpdateAppFormSchema = z.object({
   isAllGeoAllowed: z.boolean(),
   apiAnswerType: z.nativeEnum(ApiAnswerType),
   contactEmail: emailZod.optional(),
-  supportLink: z.string().trim().optional(),
-  privacyPolicyLink: z.string().trim().optional(),
+  supportUrl: z.string().trim().optional(),
+  privacyPolicyUrl: z.string().trim().optional(),
   domain: domainUrlZod,
   apiAnswerTypeJsonUser: z
     .string()

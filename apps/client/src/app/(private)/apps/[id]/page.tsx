@@ -107,9 +107,9 @@ export default function Page() {
       app?.domain?.url && setValue("domain", app?.domain?.url);
       app?.apiAnswerType && setValue("apiAnswerType", app?.apiAnswerType);
       app?.contactEmail && setValue("contactEmail", app?.contactEmail);
-      app?.supportLink && setValue("supportLink", app?.supportLink);
-      app?.privacyPolicyLink &&
-        setValue("privacyPolicyLink", app?.privacyPolicyLink);
+      app?.supportUrl && setValue("supportUrl", app?.supportUrl);
+      app?.privacyPolicyUrl &&
+        setValue("privacyPolicyUrl", app?.privacyPolicyUrl);
 
       app?.apiAnswerTypeJsonUser &&
         setValue("apiAnswerTypeJsonUser", app?.apiAnswerTypeJsonUser);
@@ -185,7 +185,6 @@ export default function Page() {
     data
   ) => {
     try {
-      // console.info(data, "data send");
       await updateAppMutateAsync({ id, dto: data });
     } catch (error) {
       toast.error("Something Gone Wrong.");

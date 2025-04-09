@@ -13,8 +13,6 @@ export const AccountItem: FC<{ appleAccount: AppleAccount }> = ({
       <div className="flex justify-between">
         <div className="grid">
           <p className="font-medium">
-            {/* <span className="max-lg:hidden">Аккаунт</span> */}
-            {/* <span className="lg:hidden">№</span>  */}
             <span>Аккаунт</span>
             <span className="ml-1">{count}</span>
           </p>

@@ -92,10 +92,10 @@ model App {
   isAllGeoAllowed Boolean @default(true)
   linkedToCrm     Boolean @default(false)
 
-  bundleId       String?
+  bundleId       String?       @unique
   icon           String?
   primaryLocale  String?
-  appStoreId     String?
+  appStoreId     String?       @unique
   appleAccount   AppleAccount? @relation(fields: [appleAccountId], references: [id])
   appleAccountId String?       @db.ObjectId
 
@@ -112,9 +112,9 @@ model App {
   domain   Domain? @relation(fields: [domainId], references: [id])
   domainId String? @db.ObjectId
 
-  contactEmail      String?
-  supportLink       String?
-  privacyPolicyLink String?
+  contactEmail     String?
+  supportUrl       String?
+  privacyPolicyUrl String?
 
   apiAnswerType ApiAnswerType @default(json)
 

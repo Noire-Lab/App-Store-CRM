@@ -17,14 +17,22 @@ export class AppResponse<T = undefined> {
   }
 }
 
-export type CounterNames<T> = 
-| T 
-| "CLICK"
-| "ACCOUNT"
-| `ACCOUNT${number}`  // No space
-| `APPS${number}`
-| `CLICK${number}`;
+export type CounterNames<T> =
+  | T
+  | "CLICK"
+  | "ACCOUNT"
+  | `ACCOUNT${number}` // No space
+  | `APPS${number}`
+  | `CLICK${number}`;
 
 export type NonNullableFields<T> = {
   [P in keyof T]-?: NonNullable<T[P]>; // -? removes optional
 };
+
+export type TimeRange =
+  | "today"
+  | "yesterday"
+  | "last7days"
+  | "last30days"
+  | "thisMonth"
+  | "lastMonth";

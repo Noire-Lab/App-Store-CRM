@@ -1,16 +1,12 @@
-'use client';
-import {
-  appsRoute,
-  createApp,
-  generateApiKey,
-} from '@/lib';
-import { CreateAppFormSchema } from '@crm/shared';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import { useEffect, useId } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
+"use client";
+import { appsRoute, createApp, generateApiKey } from "@/lib";
+import { CreateAppFormSchema } from "@crm/shared";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useEffect, useId } from "react";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { z } from "zod";
 
 export default function page() {
   const router = useRouter();
@@ -20,7 +16,7 @@ export default function page() {
   const notesId = useId();
 
   const { data: apiKey, refetch } = useQuery({
-    queryKey: ['generate-api-key'],
+    queryKey: ["generate-api-key"],
     queryFn: generateApiKey,
     refetchOnMount: true,
     staleTime: 0,
@@ -29,16 +25,17 @@ export default function page() {
 
   const queryClient = useQueryClient();
   const { mutateAsync } = useMutation({
-    mutationKey: ['counter', 'apps'],
+    mutationKey: ["counter", "apps"],
     mutationFn: createApp,
     onSuccess: (data) => {
       if (data?.result?.id) {
-        queryClient.invalidateQueries({ queryKey: ['counter'] });
-        queryClient.invalidateQueries({ queryKey: ['apps'] });
+        queryClient.invalidateQueries({ queryKey: ["counter"] });
+        queryClient.invalidateQueries({ queryKey: ["apps"] });
+        queryClient.invalidateQueries({ queryKey: ["apps-not-linked"] });
 
         router.push(appsRoute + `/${data?.result?.id}?tab=general`);
       } else {
-        setError('root', { message: 'Something Gone Wrong.' });
+        setError("root", { message: "Something Gone Wrong." });
       }
     },
   });
@@ -50,39 +47,38 @@ export default function page() {
     setValue,
     formState: { errors, isDirty, isValid },
     watch,
- 
   } = useForm<z.infer<typeof CreateAppFormSchema>>({
     resolver: zodResolver(CreateAppFormSchema),
-    mode: 'onBlur',
+    mode: "onBlur",
   });
 
   useEffect(() => {
     if (apiKey?.result && apiKey.isSuccess) {
-      setValue('apiKey', apiKey?.result);
+      setValue("apiKey", apiKey?.result);
       setValue(
-        'apiLink',
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/data?app_key=${apiKey?.result}`,
+        "apiLink",
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/data?app_key=${apiKey?.result}`
       );
 
       setValue(
-        'apiClickLink',
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/click?app_key=${apiKey?.result}`,
+        "apiClickLink",
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/click?app_key=${apiKey?.result}`
       );
     }
   }, [apiKey?.result]);
 
   const onSubmit: SubmitHandler<z.infer<typeof CreateAppFormSchema>> = async (
-    formData,
+    formData
   ) => {
     try {
       await mutateAsync(formData);
     } catch (error) {
       console.error(error);
-      setError('root', { message: 'Something Gone Wrong.' });
+      setError("root", { message: "Something Gone Wrong." });
     }
   };
 
-  const apiLinkWatcher = watch('apiLink');
+  const apiLinkWatcher = watch("apiLink");
 
   return (
     <div className="flex h-[calc(100%-85px)] flex-1 flex-col gap-4 p-4">
@@ -117,7 +113,7 @@ export default function page() {
                   placeholder="Название приложения"
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   required
-                  {...register('name')}
+                  {...register("name")}
                 />
               </div>
               {errors?.name?.message && (
@@ -139,7 +135,7 @@ export default function page() {
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   disabled
                   required
-                  {...register('apiKey')}
+                  {...register("apiKey")}
                 />
                 <button
                   className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-secondary text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
@@ -184,7 +180,7 @@ export default function page() {
                   required
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   readOnly
-                  {...register('apiLink')}
+                  {...register("apiLink")}
                 />
                 <button
                   className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-secondary text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
@@ -228,7 +224,7 @@ export default function page() {
                 className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 htmlFor={notesId}
               >
-                Заметки{' '}
+                Заметки{" "}
                 <span className="text-xs text-muted-foreground">
                   (Не обязательно)
                 </span>
@@ -236,7 +232,7 @@ export default function page() {
               <textarea
                 className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 id={notesId}
-                {...register('notes')}
+                {...register("notes")}
               />
               {errors?.notes?.message && (
                 <p className="mt-1 text-sm text-red-500">

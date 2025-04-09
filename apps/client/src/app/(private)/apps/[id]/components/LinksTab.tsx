@@ -5,10 +5,9 @@ import { FC, useId } from 'react';
 import { Control, useController } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
+import { TabProps } from './components.types';
 
-export const LinksTab: FC<{
-  control: Control<z.infer<typeof UpdateAppFormSchema>>;
-}> = ({ control }) => {
+export const LinksTab: FC<TabProps> = ({ control, app }) => {
   const contactEmailId = useId();
   const supportLinkId = useId();
   const privacyPolicyLinkId = useId();
@@ -16,13 +15,13 @@ export const LinksTab: FC<{
     control,
     name: 'contactEmail',
   });
-  const { field: supportLink } = useController({
+  const { field: supportUrl } = useController({
     control,
-    name: 'supportLink',
+    name: 'supportUrl',
   });
-  const { field: privacyPolicyLink } = useController({
+  const { field: privacyPolicyUrl } = useController({
     control,
-    name: 'privacyPolicyLink',
+    name: 'privacyPolicyUrl',
   });
 
   const { data, mutateAsync } = useMutation({
@@ -32,12 +31,12 @@ export const LinksTab: FC<{
 
   useDeepCompareEffect(() => {
     if (data?.isSuccess) {
-      supportLink.onChange(data?.result?.supportLink);
-      privacyPolicyLink.onChange(data?.result?.privacyPolicyLink);
+      supportUrl.onChange(data?.result?.supportUrl);
+      privacyPolicyUrl.onChange(data?.result?.privacyPolicyUrl);
     }
   }, [
-    data?.result?.supportLink,
-    data?.result?.privacyPolicyLink,
+    data?.result?.supportUrl,
+    data?.result?.privacyPolicyUrl,
     data?.isSuccess,
     data,
   ]);
@@ -62,15 +61,19 @@ export const LinksTab: FC<{
             type="email"
             value={contactEmail.value}
             onChange={contactEmail.onChange}
-            // value="mahibudding4@gmail.com"
           />
         </div>
         <button
           className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground ring-offset-background transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
           type="button"
           onClick={async () => {
-            if (contactEmail.value) {
-              await mutateAsync(contactEmail.value);
+            if (contactEmail.value && app.appStoreId) {
+              await mutateAsync({
+                id: app.appStoreId,
+                email: contactEmail.value
+              });
+            } else {
+              toast.error('Требуется данные App Store и почта!')
             }
           }}
         >
@@ -87,16 +90,16 @@ export const LinksTab: FC<{
             <input
               id={supportLinkId}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-              value={supportLink.value}
-              onChange={supportLink.onChange}
+              value={supportUrl.value}
+              onChange={supportUrl.onChange}
               placeholder="Support"
             />
             <button
               className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-secondary text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
               type="button"
               onClick={() => {
-                if (supportLink.value) {
-                  navigator.clipboard.writeText(supportLink.value).then(() => {
+                if (supportUrl.value) {
+                  navigator.clipboard.writeText(supportUrl.value).then(() => {
                     toast.success('Текст скопирован!'); // Optional: Show confirmation
                   });
                 }
@@ -118,7 +121,7 @@ export const LinksTab: FC<{
                 <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
               </svg>
             </button>
-            <a target="_blank" href={supportLink.value}>
+            <a target="_blank" href={supportUrl.value}>
               <button
                 className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-secondary text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
                 type="button"
@@ -154,17 +157,17 @@ export const LinksTab: FC<{
             <input
               id={privacyPolicyLinkId}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-              value={privacyPolicyLink.value}
-              onChange={privacyPolicyLink.onChange}
+              value={privacyPolicyUrl.value}
+              onChange={privacyPolicyUrl.onChange}
               placeholder="Privacy Policy"
             />
             <button
               className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-secondary text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
               type="button"
               onClick={() => {
-                if (privacyPolicyLink.value) {
+                if (privacyPolicyUrl.value) {
                   navigator.clipboard
-                    .writeText(privacyPolicyLink.value)
+                    .writeText(privacyPolicyUrl.value)
                     .then(() => {
                       toast.success('Текст скопирован!'); // Optional: Show confirmation
                     });
@@ -190,7 +193,7 @@ export const LinksTab: FC<{
             <a
               target="_blank"
               rel="noopener noreferrer"
-              href={privacyPolicyLink.value}
+              href={privacyPolicyUrl.value}
             >
               <button
                 className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-secondary text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"

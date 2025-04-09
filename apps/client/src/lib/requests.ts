@@ -1,18 +1,20 @@
 "use server";
 import {
+  accessCookieName,
   AnalyticsClicksSearchFormSchema,
   AppResponse,
   AppsSearchFormSchema,
   ChangePasswordFormSchema,
+  CounterNames,
   CreateAppFormSchema,
   CreateDomainFormSchema,
   CreateJsonDataFormSchema,
-  UpdateAppFormSchema,
-  CounterNames,
   refreshCookieName,
-  accessCookieName,
+  TimeRange,
+  UpdateAppFormSchema,
 } from "@crm/shared";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import {
   App,
   AppStatus,
@@ -25,7 +27,6 @@ import {
 import { z } from "zod";
 import { api } from "./api";
 import { apiRoutes, loginRoute } from "./routes";
-import { redirect } from "next/navigation";
 
 export async function getUser() {
   const parsedCookies = await cookies();
@@ -260,16 +261,19 @@ export async function deleteJsonData(id: string) {
   return data;
 }
 
-export async function generateTelegraphLinks(email: string) {
+export async function generateTelegraphLinks(dto: {
+  id: string;
+  email: string;
+}) {
   const parsedCookies = await cookies();
   const { data } = await api.post<
     AppResponse<{
-      supportLink: string;
-      privacyPolicyLink: string;
+      supportUrl: string;
+      privacyPolicyUrl: string;
     }>
   >(
-    apiRoutes.telegraph,
-    { email },
+    apiRoutes.telegraph + `/${dto.id}`,
+    { email: dto.email },
     {
       headers: {
         Cookie: parsedCookies.toString(),
@@ -284,7 +288,11 @@ export async function getClicksAnalytics({
   skip = 0,
   take = 20,
 }: {
-  dto: z.infer<typeof AnalyticsClicksSearchFormSchema>;
+  dto?: z.infer<typeof AnalyticsClicksSearchFormSchema> & {
+    startDate?: string;
+    endDate?: string;
+    timeRange?: TimeRange;
+  };
   skip?: number;
   take?: number;
 }) {

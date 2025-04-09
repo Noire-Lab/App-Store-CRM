@@ -29,11 +29,14 @@ export const AppItem: FC<{
   },
 }) => {
   const status = getLatestAppStatus(appStatusHistory);
-  const href = `${appsRoute}/${id}`;
-  return (
-    <Link
-      href={href}
-      className={clsx("w-full", !linkedToCrm && "pointer-events-none")}
+  const href = `${appsRoute}/${id}?tab=general`;
+  const Component = linkedToCrm ? Link : "div";
+  const props = linkedToCrm ? { href } : {};
+
+  return ( //@ts-ignore
+    <Component  
+      {...props}
+      className="w-full"
     >
       <div className="grid grid-cols-[auto_1fr] gap-3 rounded-lg bg-muted/50 p-3 hover:bg-muted/75">
         {icon && (
@@ -106,6 +109,6 @@ export const AppItem: FC<{
           </span>
         </div>
       </div>
-    </Link>
+    </Component>
   );
 };
