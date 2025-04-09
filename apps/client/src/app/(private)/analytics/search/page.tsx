@@ -1,7 +1,5 @@
 "use client";
-import { getClicksAnalytics, getCounter } from "@/lib";
-import { useClickAnalyticModalStore } from "@/store/current-modal-data.store";
-import { useModalStore } from "@/store/modal.store";
+import { getClicksAnalytics } from "@/lib";
 import {
   AnalyticsClicksSearchFormSchema,
   DeviceTypeEnum,
@@ -9,9 +7,7 @@ import {
 } from "@crm/shared";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Prisma } from "prisma-package";
 import { useId, useMemo } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -62,16 +58,8 @@ export default function Page() {
     refetchOnReconnect: true,
     refetchOnMount: true,
   });
-
-  const { data: counterData } = useQuery({
-    queryKey: ["clicks-counter"],
-    queryFn: () => getCounter(["CLICK"]),
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true,
-    refetchOnMount: true,
-  });
-
-  const totalPages = Math.ceil((counterData?.result?.CLICK?.count! ?? 0) / 20);
+  const count = data?.result?.length || 0;
+  const totalPages = Math.ceil((count ?? 0) / 20);
   const maxButtons = 6;
   const startPage = Math.max(page - 2, 1);
   const endPage = Math.min(startPage + maxButtons - 1, totalPages);
@@ -83,19 +71,16 @@ export default function Page() {
     { length: endPage - startPage + 1 },
     (_, i) => startPage + i
   );
-  const setObj = useClickAnalyticModalStore((s) => s.setObj);
-  const setOpen = useModalStore((s) => s.setOpen);
-
   const totalsComponent = useMemo(() => {
     return (
-      counterData?.result?.CLICK?.count &&
-      counterData?.result?.CLICK?.count !== 0 && (
+      count &&
+      count !== 0 && (
         <caption className="mt-4 text-sm text-muted-foreground">
           {`${totalCount === 0 ? 0 : skip + 1} - ${Math.min(skip + 20, totalCount ?? 0)} из ${totalCount}`}
         </caption>
       )
     );
-  }, [counterData?.result?.CLICK?.count]);
+  }, [count]);
 
   if (isLoading) return null;
 

@@ -284,10 +284,12 @@ export async function generateTelegraphLinks(dto: {
 }
 
 export async function getClicksAnalytics({
+  id,
   dto,
   skip = 0,
   take = 20,
 }: {
+  id?: string;
   dto?: z.infer<typeof AnalyticsClicksSearchFormSchema> & {
     startDate?: string;
     endDate?: string;
@@ -302,7 +304,7 @@ export async function getClicksAnalytics({
         include: { app: true };
       }>[]
     >
-  >(apiRoutes.analytics + `?skip=${skip}&take=${take}`, {
+  >(apiRoutes.analytics + (id ? `/${id}` : "") + `?skip=${skip}&take=${take}`, {
     headers: {
       Cookie: (await cookies()).toString(),
     },

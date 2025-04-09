@@ -27,7 +27,7 @@ export class AnalyticsService {
     private readonly httpService: HttpService,
   ) {}
 
-  async findAll(query: AnalyticsQueryDto) {
+  async findAll(query: AnalyticsQueryDto, id?: string) {
     const {
       skip = 0,
       take = 20,
@@ -47,26 +47,29 @@ export class AnalyticsService {
     } = query;
 
     const where: Prisma.ClickAnalyticWhereInput = {};
-    
+
     // Basic filters
+    if (id) where.appId = id;
     if (ip) where.ip = { contains: ip, mode: 'insensitive' };
     if (provider) where.provider = { contains: provider, mode: 'insensitive' };
     if (appleModerator !== undefined) where.appleModerator = appleModerator;
     if (bot !== undefined) where.bot = bot;
     if (browser) where.browser = { contains: browser, mode: 'insensitive' };
     if (country) where.iso2 = { contains: country, mode: 'insensitive' };
-    if (deviceModel) where.deviceModel = { contains: deviceModel, mode: 'insensitive' };
-    if (deviceType) where.deviceType = { contains: deviceType, mode: 'insensitive' };
+    if (deviceModel)
+      where.deviceModel = { contains: deviceModel, mode: 'insensitive' };
+    if (deviceType)
+      where.deviceType = { contains: deviceType, mode: 'insensitive' };
     if (os) where.os = { contains: os, mode: 'insensitive' };
     if (clickId) where.clickId = { equals: +clickId };
 
     // Date filters
     if (startDate || endDate || timeRange) {
       where.createdAt = {};
-      
+
       if (startDate) where.createdAt.gte = new Date(startDate);
       if (endDate) where.createdAt.lte = new Date(endDate);
-      
+
       if (timeRange && !startDate && !endDate) {
         const now = new Date();
         switch (timeRange) {
@@ -100,18 +103,18 @@ export class AnalyticsService {
             lastMonthStart.setMonth(lastMonthStart.getMonth() - 1);
             lastMonthStart.setDate(1);
             lastMonthStart.setHours(0, 0, 0, 0);
-            
+
             const lastMonthEnd = new Date();
             lastMonthEnd.setMonth(lastMonthEnd.getMonth() - 1);
             lastMonthEnd.setDate(
               new Date(
                 lastMonthEnd.getFullYear(),
                 lastMonthEnd.getMonth() + 1,
-                0
-              ).getDate()
+                0,
+              ).getDate(),
             );
             lastMonthEnd.setHours(23, 59, 59, 999);
-            
+
             where.createdAt.gte = lastMonthStart;
             where.createdAt.lte = lastMonthEnd;
             break;

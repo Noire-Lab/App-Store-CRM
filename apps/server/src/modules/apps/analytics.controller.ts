@@ -1,11 +1,10 @@
-import { GuardedRequest } from '@/common/types';
 import { AppResponse } from '@crm/shared';
 import {
   Controller,
   Get,
   HttpStatus,
+  Param,
   Query,
-  Req,
   Res,
   UsePipes,
   ValidationPipe,
@@ -20,12 +19,26 @@ export class AnalyticsController {
 
   @Get()
   @UsePipes(new ValidationPipe({ transform: true }))
-  async get(
-    @Res() res: Response,
-    @Query() query: AnalyticsQueryDto,
-  ) {
+  async find(@Res() res: Response, @Query() query: AnalyticsQueryDto) {
     try {
       const appsClicks = await this.analyticsService.findAll(query);
+      return res.status(HttpStatus.OK).json(new AppResponse(true, appsClicks));
+    } catch (error) {
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(new AppResponse(false, undefined, error?.message));
+    }
+  }
+
+  @Get(':id')
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async findOne(
+    @Param('id') id: string,
+    @Query() query: AnalyticsQueryDto,
+    @Res() res: Response,
+  ) {
+    try {
+      const appsClicks = await this.analyticsService.findAll(query, id);
       return res.status(HttpStatus.OK).json(new AppResponse(true, appsClicks));
     } catch (error) {
       return res

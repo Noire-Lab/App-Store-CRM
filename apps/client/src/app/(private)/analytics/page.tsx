@@ -119,6 +119,18 @@ export default function Page() {
   };
 
   const chartData = processChartData();
+  const getText = (type: TimeRange) => {
+    switch (type) {
+      case "today":
+        return "За сегодняший день";
+      case "yesterday":
+        return "За вчерашний день";
+      case "last7days":
+        return "За неделю";
+      case "last30days":
+        return "За месяц";
+    }
+  };
 
   if (isLoading) return null;
   if (isError)
@@ -191,7 +203,7 @@ export default function Page() {
             <h3 className="text-xl font-semibold leading-none tracking-tight">
               Клики
             </h3>
-            <p className="text-sm text-muted-foreground">За сегодняший день</p>
+            <p className="text-sm text-muted-foreground">{getText(timeRangeRequest)}</p>
           </div>
           <div className="grid">
             <span className="text-2xl font-medium text-right">
@@ -238,7 +250,7 @@ export default function Page() {
                         )}
                       />
                       <p className="flex justify-between gap-1 w-full">
-                        <span>Всего</span> <span>{dayData.clicks}</span>
+                        <span>Клики</span> <span>{dayData.clicks}</span>
                       </p>
                     </div>
                   </div>

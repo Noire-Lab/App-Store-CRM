@@ -337,7 +337,7 @@ export default function Page() {
                 </div>
               </div>
               <div className="flex h-full justify-between gap-3">
-                <Link href={`/analytics/app/${id}`}>
+                <Link href={`/analytics/${id}`}>
                   <button className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium whitespace-nowrap text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50">
                     <span>Аналитика</span>
                   </button>
