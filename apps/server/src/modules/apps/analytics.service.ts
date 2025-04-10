@@ -186,7 +186,7 @@ export class AnalyticsService {
     );
     const vpn = geo?.security?.is_proxy;
 
-    let message: string = ''; // Инициализация пустой строкой
+    let message: string = '';
     if (appleModerator) {
       message = 'Модератор Apple';
     } else if (bot?.name) {

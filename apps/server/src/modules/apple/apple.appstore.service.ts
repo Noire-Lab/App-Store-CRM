@@ -50,7 +50,7 @@ export class AppStoreService {
   ): Promise<string[]> {
     const token = generateAppleToken(dto);
     const url = `https://api.appstoreconnect.apple.com/v1/apps/${id}/appInfos`;
-    
+
     try {
       const response = await this.request(token, { url });
       if (!response.data || !Array.isArray(response.data)) {
@@ -144,7 +144,7 @@ export class AppStoreService {
             return appBuild;
           },
         );
-
+        const appStoreLink = `https://apps.apple.com/app/id${appStoreId}`;
         const newestBuild = getNewestBuild(builds);
         const icon = newestBuild
           ? formatIconUrl(newestBuild.attributes.iconAssetToken)
@@ -159,6 +159,7 @@ export class AppStoreService {
           primaryLocale,
           appleAccountId,
           appStoreId,
+          appStoreLink,
         };
 
         const createdApp = await this.prisma.app.upsert({

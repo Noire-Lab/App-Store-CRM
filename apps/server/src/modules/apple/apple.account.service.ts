@@ -30,7 +30,7 @@ export class AppleAccountService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  @Cron('0 */10 * * * *')
+  @Cron('*/10 * * * * *')
   async updateEveryAccountAppsStatus() {
     const appleAccounts = await this.prisma.appleAccount.findMany({
       where: {
