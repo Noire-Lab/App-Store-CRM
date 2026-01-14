@@ -19,7 +19,7 @@ export const apiRoutes = {
   jsondata: "/api/jsondata",
   telegraph: "/api/telegraph",
   analytics: "/api/analytics",
-  appstoreconnectPush: "/api/appstoreconnect/push",
+  push: "/api/appstore/push",
   appleAccount: "/api/apple-account",
   telegram: "/api/telegram",
   telegramGroups: "telegram-groups",

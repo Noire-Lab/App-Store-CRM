@@ -203,7 +203,6 @@ export class AppsService {
       const filePath = path.join(landingDir, 'index.html');
       await fs.promises.writeFile(filePath, str, 'utf-8');
 
-      console.log(`HTML file created at: ${filePath}`);
     } catch (error) {
       throw new BadRequestException('Failed to save HTML file');
     }

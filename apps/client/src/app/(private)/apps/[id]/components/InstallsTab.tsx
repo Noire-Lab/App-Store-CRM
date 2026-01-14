@@ -18,10 +18,10 @@ export const InstallsTab: FC<{
       <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
         <div className="flex flex-col space-y-1.5 p-6">
           <h3 className="flex justify-between text-xl leading-none font-semibold tracking-tight">
-            Инсталлы<span>12</span>
+            Инсталлы<span>0</span>
           </h3>
         </div>
-        <div className="p-6 pt-0">
+        {/* <div className="p-6 pt-0">
           <div
             className="relative h-[calc(100dvh-400px)] overflow-hidden"
             dir="ltr"
@@ -416,7 +416,7 @@ export const InstallsTab: FC<{
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

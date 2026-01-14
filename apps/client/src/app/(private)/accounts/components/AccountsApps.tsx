@@ -24,7 +24,7 @@ export const AccountsApps = () => {
                 <div className="sticky top-0 z-50 truncate bg-muted p-3 text-center font-medium">
                   Приложения в AppStore
                 </div>
-                <div className="space-y-3 p-3">
+                <div className=" flex flex-col gap-3 p-3">
                   {zeroLength &&
                     data?.result?.map((app) => {
                       return <AppItem key={app.id} app={app} />;

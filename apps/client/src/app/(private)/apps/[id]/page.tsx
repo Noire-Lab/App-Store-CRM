@@ -52,7 +52,7 @@ export default function Page() {
   }, [id]);
 
   const { data, isSuccess } = useQuery({
-    queryKey: ["counter", "apps", id],
+    queryKey: ["apps", id],
     queryFn: () => getApp(id),
   });
   const { data: user } = useQuery({
@@ -218,7 +218,8 @@ export default function Page() {
   );
 
   if (!app) return null;
-  const status = getLatestAppStatus(app.appStatusHistory)!.appStoreState;
+  const latestStatus = getLatestAppStatus(app.appStatusHistory);
+  const status = latestStatus?.appStoreState!
   const { color } = getStatusColors(status);
   const isRemoved = isAppFailed(status);
   const hasIcon = Boolean(app?.icon);

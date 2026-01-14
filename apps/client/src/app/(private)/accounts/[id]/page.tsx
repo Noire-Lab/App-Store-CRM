@@ -164,7 +164,7 @@ export default function () {
           </h3>
         </div>
         <div className="w-full">
-          <div
+          {/* <div
             role="tablist"
             className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground"
           >
@@ -234,7 +234,7 @@ export default function () {
                 )}
               </div>
             </button>
-          </div>
+          </div> */}
           <div
             role="tabpanel"
             id="radix-:r1h:-content-account"

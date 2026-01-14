@@ -12,7 +12,7 @@ export default function () {
       <div className="max-lg:hidden grid h-[calc(100svh-112px)] grid-rows-1 grid-cols-[minmax(250px,1fr)_auto_minmax(250px,1fr)_auto_minmax(300px,1fr)_1fr] rounded-lg border overflow-hidden">
         <div className="flex flex-col gap-3">
           <div className="bg-muted p-3 text-center font-medium">
-            Аккаунты в работе
+            Аккаунты
           </div>
           <div className="mx-3">
             <AccountsReady />

@@ -108,7 +108,6 @@ export class TelegraphService {
     //     appleAccount: true,
     //   },
     // });
-    // console.log(app, 'app')
 
     // if (!app?.appleAccount) {
     //   throw new BadRequestException('Apple Account not found.');

@@ -8,7 +8,7 @@ type StatusColors = {
   borderColor: string;
 };
 
-export const getStatusColors = (status: AppStatus): StatusColors => {
+export const getStatusColors = (status?: AppStatus): StatusColors => {
   const colorMap: Record<AppStatus, StatusColors> = {
     PREPARE_FOR_SUBMISSION: {
       color: "text-orange-500",
@@ -108,20 +108,20 @@ export const getStatusColors = (status: AppStatus): StatusColors => {
     borderColor: "",
   };
 
-  return colorMap[status] ?? fallback;
+  return colorMap[status!] ?? fallback;
 };
 
-export function isAppFailed(status: AppStatus): boolean {
+export function isAppFailed(status?: AppStatus): boolean {
   const removed: AppStatus[] = [
     "DEVELOPER_REMOVED_FROM_SALE",
     "REPLACED_WITH_NEW_VERSION",
     "NOT_APPLICABLE",
     "REJECTED",
   ];
-  return removed.includes(status);
+  return removed.includes(status!);
 }
 
-export function isAppPending(status: AppStatus): boolean {
+export function isAppPending(status?: AppStatus): boolean {
   const pending: AppStatus[] = [
     "IN_REVIEW",
     "PENDING_APPLE_RELEASE",
@@ -130,12 +130,12 @@ export function isAppPending(status: AppStatus): boolean {
     "PREPARE_FOR_SUBMISSION",
     "READY_FOR_REVIEW",
   ];
-  return pending.includes(status);
+  return pending.includes(status!);
 }
 
-export function isAppSuccess(status: AppStatus): boolean {
+export function isAppSuccess(status?: AppStatus): boolean {
   const success: AppStatus[] = ["ACCEPTED", "READY_FOR_SALE"];
-  return success.includes(status);
+  return success.includes(status!);
 }
 
 export function getAppIconsByStatus(

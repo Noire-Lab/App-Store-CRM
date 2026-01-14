@@ -1,15 +1,13 @@
 import { AppStatus, AppStatusHistory } from "prisma-package";
 
-export const getLatestAppStatus = <T = AppStatusHistory>(
+export const getLatestAppStatus = <T extends { createdDate?: string | Date }>(
   appStatusHistory: T[]
 ): T | null => {
   if (appStatusHistory.length === 0) return null;
 
-  return appStatusHistory.sort(
-    (a, b) =>
-      new Date((b as any).createdDate).getTime() -
-      new Date((a as any).createdDate).getTime()
-  )[0];
+  return [...appStatusHistory]
+    .filter(item => item.createdDate)
+    .sort((a, b) => new Date(b.createdDate!).getTime() - new Date(a.createdDate!).getTime())[0];
 };
 
 export const getStatusText = (status: AppStatus): string => {

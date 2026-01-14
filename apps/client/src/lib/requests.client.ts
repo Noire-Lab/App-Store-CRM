@@ -5,6 +5,7 @@ import {
   countries,
   CreateAppleAccountFormSchema,
   LoginFormSchema,
+  PushFormSchema,
   RegisterFormSchema,
   UpdateAppleAccountFormSchema,
 } from "@crm/shared";
@@ -24,9 +25,9 @@ export async function register(dto: z.infer<typeof RegisterFormSchema>) {
 }
 
 export async function pushNotifications(
-  dto: z.infer<typeof RegisterFormSchema>
+  dto: z.infer<typeof PushFormSchema>
 ) {
-  const { data } = await api.post(apiRoutes.register, dto);
+  const { data } = await api.post(apiRoutes.push, dto);
   return data;
 }
 

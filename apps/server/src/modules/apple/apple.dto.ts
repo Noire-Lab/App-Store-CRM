@@ -2,6 +2,8 @@ import {
   IsBoolean,
   IsEmail,
   IsEnum,
+  IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
@@ -68,17 +70,28 @@ export class FindManyAppleAccountQuery
   status: AppleAccountStatus;
 }
 
-export class PushNotificationDto {
+export class ApnsPushDto {
   @IsString()
+  @IsNotEmpty()
   deviceToken: string;
-  @IsString()
-  alert: string;
-  @IsString()
-  badge: number;
+
+  @IsNumber()
+  @IsOptional()
+  badge?: number;
+
   @IsString()
   sound: string;
+
   @IsString()
   bundleId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  alert: string; // Текст уведомления
+  
+  @IsString()
+  @IsNotEmpty()
+  teamId: string
 }
 
 export class AppleAppNewStatusEvent {
@@ -100,3 +113,19 @@ export class AppleAppNewStatusEvent {
     this.appStatusHistory = appStatusHistory;
   }
 }
+
+// export class ApnsPushDto {
+//   @IsString()
+//   @IsNotEmpty()
+//   deviceToken: string; // Токен устройства (например, из Firebase)
+
+//   @IsString()
+//   @IsNotEmpty()
+//   message: string; // Текст уведомления
+
+//   @IsOptional()
+//   badge?: number; // Число для бейджа (опционально)
+
+//   @IsOptional()
+//   customData?: Record<string, any>; // Доп. данные (например, { "link": "app://screen/profile" })
+// }

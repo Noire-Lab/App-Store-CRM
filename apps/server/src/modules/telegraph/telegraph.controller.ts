@@ -17,7 +17,6 @@ export class TelegraphController {
     @Body() body: { email: string },
     @Res() res: Response,
   ) {
-    console.log(appStoreId, 'appId')
     try {
       const links = await this.telegraphService.createPagesAndSetAppMetaData(appStoreId, body.email);
       if (links) {

@@ -6,7 +6,12 @@ import {
   getStatusColors,
   isAppFailed,
 } from "@/lib/helpers";
-import { AppsSearchFormSchema, getLatestAppStatus, sortByZod, sortOrderZod } from "@crm/shared";
+import {
+  AppsSearchFormSchema,
+  getLatestAppStatus,
+  sortByZod,
+  sortOrderZod,
+} from "@crm/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
@@ -300,7 +305,7 @@ export default function Page() {
                   icon,
                 }) => {
                   const status =
-                    getLatestAppStatus(appStatusHistory)!.appStoreState;
+                    getLatestAppStatus(appStatusHistory)?.appStoreState;
                   const { color, bgColor, hoverColor } =
                     getStatusColors(status);
                   const isRemoved = isAppFailed(status);
@@ -366,18 +371,20 @@ export default function Page() {
                               >
                                 {name}
                               </span>
-                              <button>
-                                <div
-                                  className={clsx(
-                                    "inline-flex items-center rounded-lg border border-none p-1.5 text-xs font-semibold transition-colors focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none",
-                                    hoverColor,
-                                    bgColor,
-                                    color
-                                  )}
-                                >
-                                  {getAppIconsByStatus(status)}
-                                </div>
-                              </button>
+                              {status && (
+                                <button>
+                                  <div
+                                    className={clsx(
+                                      "inline-flex items-center rounded-lg border border-none p-1.5 text-xs font-semibold transition-colors focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none",
+                                      hoverColor,
+                                      bgColor,
+                                      color
+                                    )}
+                                  >
+                                    {getAppIconsByStatus(status)}
+                                  </div>
+                                </button>
+                              )}
                             </span>
                             <div className="space-y-2 text-muted-foreground">
                               <div className="flex min-w-0 items-center">
